@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keymap trainer</title>
+<meta name="claude:search" content="An interactive keyboard map of window-manager shortcuts shared across GNOME, Hyprland, Sway and AeroSpace. A Spanish ISO keyboard drawn as colour-coded keycaps shows what each key does with the system modifier, with practice drills and an edit mode that flags clashes and copies the new keymap as JSON. Like a keybinding cheat sheet or an i3 keymap trainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Mono:wght@500;700&family=Red+Hat+Text:wght@400;500;700&display=swap">
+<style>
+/* VOICE everyday: a learning tool for one person's own shortcuts
+   IDEA a custom keycap set whose colour legends are the keymap
+   PICTURE the Spanish ISO keyboard, large, every cap tinted by what Mod+key does
+   COLOUR graphite case, ivory caps; blue windows, magenta workspaces, amber apps, green system, red session
+   TYPE Red Hat Display for titles, Red Hat Mono on the caps, Red Hat Text for prose
+   LAYOUT title and controls in one row, keyboard full width, then practice beside detail, then the reference */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121317);--ink:light-dark(#15171c,#eceef2);--mute:light-dark(#5d6370,#a3a9b6);--line:light-dark(#dfe2e8,#2a2d35);--panel:light-dark(#f4f5f8,#1a1c22);--case:light-dark(#23262d,#0b0c0f);--cap:light-dark(#f7f5ee,#2b2e36);--capink:light-dark(#1b1d22,#e6e8ee);--win:#2f6fed;--ws:#d9145b;--app:#e89a00;--sys:#12a07a;--ses:#e5484d;--good:#12a07a;--bad:#e5484d}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4vw,46px);font-weight:900}
+h2{font-size:26px;font-weight:700;margin-bottom:14px}
+h3{font-size:18px;font-weight:700;margin-bottom:8px}
+.top{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.sub{color:var(--mute);margin:6px 0 0}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--panel)}
+.seg button{font:inherit;font-weight:500;border:0;background:none;color:var(--ink);min-height:40px;padding:0 14px;border-radius:9px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button small{display:block;font-size:13px;line-height:1;opacity:.7;margin-top:-2px}
+button:focus-visible,select:focus-visible,.key:focus-visible{outline:3px solid var(--win);outline-offset:2px}
+.board{background:var(--case);border-radius:22px;padding:clamp(10px,1.6vw,22px);overflow-x:auto;box-shadow:0 2px 0 #0004 inset,0 14px 30px -18px #000a}
+.kb{--u:clamp(30px,calc((100vw - 8vw - 60px)/15.4),74px);display:grid;gap:calc(var(--u)*.08);width:max-content;margin:0 auto}
+.row{display:flex;gap:calc(var(--u)*.08)}
+.key{position:relative;width:calc(var(--u)*var(--w,1) + var(--u)*.08*(var(--w,1) - 1));height:var(--u);border-radius:calc(var(--u)*.16);background:var(--cap);color:var(--capink);border:0;padding:calc(var(--u)*.08) calc(var(--u)*.1);text-align:left;font:700 clamp(13px,calc(var(--u)*.24),16px)/1 "Red Hat Mono",monospace;box-shadow:0 calc(var(--u)*-.07) 0 #0002 inset,0 2px 0 #0006;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.key.gap{visibility:hidden}
+.key .lab{font:500 13px/1.05 "Red Hat Text",sans-serif;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kb.narrow .key .lab{display:none}
+.key.g-win{background:var(--win);color:#fff}
+.key.g-ws{background:var(--ws);color:#fff}
+.key.g-app{background:var(--app);color:#1b1400}
+.key.g-sys{background:var(--sys);color:#fff}
+.key.g-ses{background:var(--ses);color:#fff}
+.key.mod{background:#e9ecf2;color:#111;outline:3px solid #fff8;outline-offset:-3px}
+.key.off{background:repeating-linear-gradient(135deg,var(--cap) 0 6px,color-mix(in srgb,var(--cap),#888 25%) 6px 12px);color:var(--capink)}
+.key.clash::after{content:"";position:absolute;inset:0;border:3px solid #ffd400;border-radius:inherit}
+.key.sel{transform:translateY(2px);box-shadow:0 0 0 3px var(--ink) inset}
+.key.hit{animation:hit .5s}
+.key.miss{animation:miss .5s}
+@keyframes hit{50%{box-shadow:0 0 0 6px var(--good)}}
+@keyframes miss{50%{box-shadow:0 0 0 6px var(--bad)}}
+@media (prefers-reduced-motion:reduce){.key.hit,.key.miss{animation:none}}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;color:var(--mute);font-size:15px}
+.legend span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px;background:var(--c)}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px}
+@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.detail .k{font:700 22px "Red Hat Mono",monospace}
+.detail .a{font:700 24px/1.2 "Red Hat Display",sans-serif;margin:6px 0 12px}
+.sys{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px}
+.sys b{font-weight:700}
+.muted{color:var(--mute)}
+.prompt{font:900 clamp(24px,3vw,32px)/1.1 "Red Hat Display",sans-serif;margin:8px 0 12px}
+.score{display:flex;gap:22px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.score b{display:block;font:900 30px "Red Hat Display",sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{font:inherit;font-size:15px;min-height:40px;padding:0 14px;border-radius:20px;border:2px solid var(--c);background:none;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--c);color:#fff}
+.btn{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.feedback{min-height:1.6em;font-weight:700}
+.feedback.ok{color:var(--good)}
+.feedback.no{color:var(--bad)}
+select{font:inherit;font-size:16px;min-height:44px;width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.edit-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+ul.changes{margin:10px 0 0;padding-left:20px}
+.warn{color:var(--bad);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700}
+td code,.mono{font-family:"Red Hat Mono",monospace;white-space:nowrap}
+.na{color:var(--mute)}
+.gh td{padding-top:20px;font:700 18px "Red Hat Display",sans-serif;border-bottom:2px solid var(--c)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px}
+.modes dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0}
+.modes dt{font:700 15px "Red Hat Mono",monospace}
+.modes dd{margin:0}
+.rules{margin:0;padding-left:20px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute)}.gh td::before{content:none}}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Keymap trainer</h1>
+      <p class="sub">One set of shortcuts for four systems. <span id="modline"></span></p>
+    </div>
+    <div class="ctrls">
+      <div class="seg" id="systems" role="group" aria-label="System"></div>
+      <div class="seg" id="layers" role="group" aria-label="Layer">
+        <button id="l0" aria-pressed="true">Mod</button>
+        <button id="l1" aria-pressed="false">Mod + Shift</button>
+      </div>
+      <div class="seg" id="modes" role="group" aria-label="Mode">
+        <button id="m-learn" aria-pressed="true">Explore</button>
+        <button id="m-edit" aria-pressed="false">Edit</button>
+      </div>
+    </div>
+  </div>
+  <div class="board"><div class="kb" id="kb"></div></div>
+  <div class="legend" id="legend"></div>
+</div>
+</header>
+
+<section class="band" style="padding-top:0">
+<div class="wrap cols">
+  <div class="card" id="practice">
+    <h2>Practice</h2>
+    <p class="muted" style="margin:0">Type the key that does this, holding Shift when it needs Shift. Mod counts as held, since the system would catch it.</p>
+    <div class="chips" id="pgroups"></div>
+    <div class="prompt" id="prompt"></div>
+    <div class="feedback" id="fb" aria-live="polite"></div>
+    <div class="score">
+      <div><b id="sc">0/0</b>right</div>
+      <div><b id="st">0</b>streak</div>
+      <div><b id="best">0</b>best streak</div>
+    </div>
+    <div class="edit-row"><button class="btn" id="skip">Show me and skip</button></div>
+  </div>
+  <div class="card detail" id="detail" aria-live="polite"></div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+  <h2>Modes</h2>
+  <div class="modes" id="modelist"></div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+  <h2>Every shortcut</h2>
+  <div class="scroll"><table class="stack" id="ref"></table></div>
+  <h2 style="margin-top:30px">Rules</h2>
+  <ul class="rules" id="rules"></ul>
+</div>
+</section>
+
+<script>
+{
+const DATA = {"title": "Keymap", "systems": [{"id": "gnome", "name": "Fedora", "wm": "GNOME + Forge", "mod": "Super"}, {"id": "hypr", "name": "Arch", "wm": "Hyprland", "mod": "Super"}, {"id": "sway", "name": "NixOS", "wm": "Sway", "mod": "Super"}, {"id": "aero", "name": "macOS", "wm": "AeroSpace", "mod": "Opt"}], "layers": [{"keys": "Mod (Super / Opt)", "owner": "the system: windows, workspaces, apps, session"}, {"keys": "Ctrl / Cmd", "owner": "applications"}, {"keys": "Ctrl (in the terminal)", "owner": "tmux (prefix C-Space), vim, the shell"}, {"keys": "Alt (Linux)", "owner": "applications; tmux Alt+1…5 (sessionizer)"}], "rules": ["Mod is Super on Linux and Opt on macOS; the key after it is the same everywhere.", "Shift = the same thing, taking the window with you (focus → move, go → send).", "Directions are h j k l.", "What is rare and needs several keys is a mode: enter it, use plain keys, Esc leaves.", "Window keys follow i3; apps and system keep their own letters."], "typing": {"aero": {"e": "€", "1": "|", "2": "@", "3": "#", "ñ": "~", "º": "\\", "´": "{", "ç": "}", "`": "[", "+": "]"}}, "groups": [{"id": "win", "name": "Windows"}, {"id": "ws", "name": "Workspaces"}, {"id": "app", "name": "Apps"}, {"id": "sys", "name": "System"}, {"id": "ses", "name": "Session"}], "bindings": [{"keys": "Mod+h", "group": "win", "action": "focus left", "short": "focus ←"}, {"keys": "Mod+j", "group": "win", "action": "focus down", "short": "focus ↓"}, {"keys": "Mod+k", "group": "win", "action": "focus up", "short": "focus ↑"}, {"keys": "Mod+l", "group": "win", "action": "focus right", "short": "focus →"}, {"keys": "Mod+Shift+h", "group": "win", "action": "move the window left", "short": "move ←"}, {"keys": "Mod+Shift+j", "group": "win", "action": "move the window down", "short": "move ↓"}, {"keys": "Mod+Shift+k", "group": "win", "action": "move the window up", "short": "move ↑"}, {"keys": "Mod+Shift+l", "group": "win", "action": "move the window right", "short": "move →"}, {"keys": "Mod+x", "group": "win", "action": "close the window", "short": "close"}, {"keys": "Mod+f", "group": "win", "action": "fullscreen", "short": "full"}, {"keys": "Mod+Shift+Space", "group": "win", "action": "floating / tiling", "short": "float"}, {"keys": "Mod+e", "group": "win", "action": "flip the split (side by side / stacked)", "on": {"aero": "clash: Opt+e types € on the Spanish Mac keyboard"}, "short": "split"}, {"keys": "Mod+w", "group": "win", "action": "tabs (tabbed layout) on / off", "on": {"aero": "accordion layout"}, "short": "tabs"}, {"keys": "Mod+r", "group": "win", "action": "resize mode", "mode": "resize", "on": {"gnome": "GNOME has no modes: keyboard resize with the arrows, Enter ends"}, "short": "resize"}, {"keys": "Mod+Shift+-", "group": "win", "action": "scratchpad: show / hide", "on": {"gnome": false, "aero": false}, "short": "scratch"}, {"keys": "Mod+u", "group": "ws", "action": "workspace 1", "short": "ws 1"}, {"keys": "Mod+i", "group": "ws", "action": "workspace 2", "short": "ws 2"}, {"keys": "Mod+o", "group": "ws", "action": "workspace 3", "short": "ws 3"}, {"keys": "Mod+p", "group": "ws", "action": "workspace 4", "short": "ws 4"}, {"keys": "Mod+7", "group": "ws", "action": "workspace 5", "short": "ws 5"}, {"keys": "Mod+8", "group": "ws", "action": "workspace 6", "short": "ws 6"}, {"keys": "Mod+9", "group": "ws", "action": "workspace 7", "short": "ws 7"}, {"keys": "Mod+0", "group": "ws", "action": "workspace 8", "short": "ws 8"}, {"keys": "Mod+Shift+u", "group": "ws", "action": "send the window to workspace 1", "short": "→ ws 1"}, {"keys": "Mod+Shift+i", "group": "ws", "action": "send the window to workspace 2", "short": "→ ws 2"}, {"keys": "Mod+Shift+o", "group": "ws", "action": "send the window to workspace 3", "short": "→ ws 3"}, {"keys": "Mod+Shift+p", "group": "ws", "action": "send the window to workspace 4", "short": "→ ws 4"}, {"keys": "Mod+Shift+7", "group": "ws", "action": "send the window to workspace 5", "short": "→ ws 5"}, {"keys": "Mod+Shift+8", "group": "ws", "action": "send the window to workspace 6", "short": "→ ws 6"}, {"keys": "Mod+Shift+9", "group": "ws", "action": "send the window to workspace 7", "short": "→ ws 7"}, {"keys": "Mod+Shift+0", "group": "ws", "action": "send the window to workspace 8", "short": "→ ws 8"}, {"keys": "Mod+Tab", "group": "ws", "action": "back to the last workspace", "short": "last ws"}, {"keys": "Mod+Shift+Tab", "group": "ws", "action": "send to the next monitor", "on": {"aero": "moves the whole workspace"}, "short": "monitor"}, {"keys": "Mod+a", "group": "app", "action": "terminal (Alacritty, attaches to tmux)", "short": "term"}, {"keys": "Mod+Shift+t", "group": "app", "action": "plain terminal, no tmux", "short": "shell"}, {"keys": "Mod+b", "group": "app", "action": "Firefox", "short": "Firefox"}, {"keys": "Mod+d", "group": "app", "action": "Brave", "short": "Brave"}, {"keys": "Mod+z", "group": "app", "action": "Zen", "short": "Zen"}, {"keys": "Mod+g", "group": "app", "action": "home folder (file manager)", "short": "files"}, {"keys": "Mod+Space", "group": "app", "action": "launcher: apps and open windows", "on": {"gnome": "Switcher", "hypr": "wofi", "sway": "fuzzel", "aero": "Raycast (also on Cmd+Space)"}, "short": "launch"}, {"keys": "Ctrl+Shift+Esc", "group": "app", "action": "system monitor", "short": "monitor"}, {"keys": "Mod+s", "group": "sys", "action": "quick settings", "on": {"hypr": "swaync panel", "sway": "swaync panel", "aero": "Control Center"}, "short": "quick"}, {"keys": "Mod+Shift+s", "group": "sys", "action": "Settings app", "short": "settings"}, {"keys": "Mod+v", "group": "sys", "action": "notification tray", "on": {"aero": "Notification Center"}, "short": "notifs"}, {"keys": "Mod+n", "group": "sys", "action": "act on the last notification (Delete dismisses, Enter opens)", "on": {"gnome": "own extension notification-keys", "aero": false}, "short": "notif"}, {"keys": "Mod+c", "group": "sys", "action": "screenshot of a region to the clipboard", "short": "shot"}, {"keys": "Mod+Shift+c", "group": "sys", "action": "screen recording / screenshot app", "short": "record"}, {"keys": "Mod+-", "group": "sys", "action": "hide / show the top bar", "short": "bar"}, {"keys": "Mod+t", "group": "sys", "action": "next keyboard layout", "short": "layout"}, {"keys": "Mod+Shift+d", "group": "sys", "action": "displays", "short": "displays"}, {"keys": "Mod+Shift+e", "group": "ses", "action": "session mode: shut down, restart, log out, lock", "mode": "session", "on": {"gnome": "GNOME has no modes: opens the power-off dialog"}, "short": "session"}, {"keys": "Mod+Shift+m", "group": "ses", "action": "service mode (AeroSpace)", "mode": "service", "on": {"gnome": false, "hypr": false, "sway": false}, "short": "service"}, {"keys": "Ctrl+Alt+Del", "group": "ses", "action": "log out", "on": {"hypr": false, "sway": false, "aero": false}, "short": "log out"}], "modes": [{"id": "resize", "name": "Resize", "enter": "Mod+r", "keys": [{"key": "h / l", "action": "narrower / wider"}, {"key": "j / k", "action": "taller / shorter"}, {"key": "=", "action": "balance sizes"}, {"key": "Esc", "action": "leave"}]}, {"id": "session", "name": "Session", "enter": "Mod+Shift+e", "keys": [{"key": "q", "action": "shut down"}, {"key": "w", "action": "restart"}, {"key": "e", "action": "log out"}, {"key": "l", "action": "lock the screen"}, {"key": "Esc", "action": "cancel"}]}, {"id": "service", "name": "Service (macOS)", "enter": "Mod+Shift+m", "keys": [{"key": "Esc", "action": "reload the config"}, {"key": "r", "action": "reset the layout"}, {"key": "f", "action": "float / tile"}, {"key": "Backspace", "action": "close every other window"}]}]};
+const GROUPS = {win:"--win",ws:"--ws",app:"--app",sys:"--sys",ses:"--ses"};
+const ROWS = [
+  [["esc","Esc"],["gap","",13.4]],
+  [["º"],["1"],["2"],["3"],["4"],["5"],["6"],["7"],["8"],["9"],["0"],["'"],["¡"],["bksp","⌫",2]],
+  [["tab","Tab",1.5],["q"],["w"],["e"],["r"],["t"],["y"],["u"],["i"],["o"],["p"],["`"],["+"],["enter","↵",1.5]],
+  [["caps","Caps",1.75],["a"],["s"],["d"],["f"],["g"],["h"],["j"],["k"],["l"],["ñ"],["´"],["ç"],["gap","",1.25]],
+  [["lshift","Shift",1.25],["<"],["z"],["x"],["c"],["v"],["b"],["n"],["m"],[","],["."],["-"],["rshift","Shift",2.75]],
+  [["lctrl","Ctrl",1.25],["super","Super",1.25],["alt","Alt",1.25],["space","Space",6.25],["altgr","AltGr",1.25],["super2","Super",1.25],["menu","Menu",1.25],["rctrl","Ctrl",1.25]]
+];
+const CODE = {Backquote:"º",Minus:"'",Equal:"¡",BracketLeft:"`",BracketRight:"+",Semicolon:"ñ",Quote:"´",Backslash:"ç",IntlBackslash:"<",Comma:",",Period:".",Slash:"-",Space:"space",Tab:"tab",Escape:"esc"};
+const TOKEN = {space:"Space",tab:"Tab",esc:"Esc"};
+const store = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const orig = DATA.bindings.map(b=>b.keys);
+const saved = store.get("keymap-draft-v1",null);
+if (Array.isArray(saved) && saved.length===orig.length) saved.forEach((k,i)=>{DATA.bindings[i].keys=k});
+const S = {sys:store.get("keymap-sys","gnome"),shift:false,mode:"learn",sel:null,groups:store.get("keymap-groups",["win","ws"]),q:null,right:0,total:0,streak:0,best:store.get("keymap-best",0)};
+if (!DATA.systems.some(s=>s.id===S.sys)) S.sys="gnome";
+const $ = id => document.getElementById(id);
+const sysObj = () => DATA.systems.find(s=>s.id===S.sys);
+const avail = (b,sid=S.sys) => !b.on || b.on[sid]!==false;
+const note = (b,sid=S.sys) => b.on && typeof b.on[sid]==="string" ? b.on[sid] : "";
+const shown = k => k.replace(/^Mod/,sysObj().mod);
+function parse(keys){ const p=keys.split("+"); const key=p.pop(); return {mod:p.includes("Mod"),shift:p.includes("Shift"),other:p.some(x=>x!=="Mod"&&x!=="Shift"),key:key.length===1?key.toLowerCase():key}; }
+function idOf(tok){ return Object.keys(TOKEN).find(k=>TOKEN[k]===tok) || tok; }
+function combo(id,shift){ return "Mod+"+(shift?"Shift+":"")+(TOKEN[id]||id); }
+function on(id,shift){ return DATA.bindings.filter(b=>{const p=parse(b.keys);return p.mod&&!p.other&&p.shift===shift&&idOf(p.key)===id}); }
+function typingClash(id,shift){ const t=DATA.typing&&DATA.typing[S.sys]; return !shift && t && t[id] && on(id,false).some(b=>avail(b)) ? t[id] : ""; }
+
+function drawKeyboard(){
+  const kb=$("kb"); const modKey = sysObj().mod==="Opt" ? "alt" : "super";
+  kb.innerHTML = ROWS.map(r=>'<div class="row">'+r.map(([id,label,w])=>{
+    if(id==="gap") return `<span class="key gap" style="--w:${w}"></span>`;
+    const bs = on(id,S.shift); const b = bs.find(x=>avail(x)) || bs[0];
+    let cls="key"; let lab="";
+    if(id===modKey) cls+=" mod";
+    if(id==="lshift"&&S.shift) cls+=" mod";
+    if(b){ cls+= avail(b) ? " g-"+b.group : " off"; lab=b.short||b.action; }
+    if(bs.filter(x=>avail(x)).length>1 || typingClash(id,S.shift)) cls+=" clash";
+    if(S.sel===id) cls+=" sel";
+    const cap = id===modKey ? sysObj().mod : (label||id.toUpperCase());
+    return `<button class="${cls}" data-id="${esc(id)}" style="--w:${w||1}" aria-label="${esc(cap)}${b?": "+esc(b.action):""}"><span>${esc(cap)}</span><span class="lab">${esc(lab)}</span></button>`;
+  }).join("")+'</div>').join("");
+  const one=kb.querySelector('.key[style*="--w:1;"],.key[style$="--w:1"]'); kb.classList.toggle("narrow", !one || one.offsetWidth<52);
+}
+
+function drawDetail(){
+  const d=$("detail"); const id=S.sel;
+  if(!id){ d.innerHTML = `<h2>${S.mode==="edit"?"Edit":"Explore"}</h2><p class="muted">${S.mode==="edit"?"Pick a key on the keyboard, then choose what it should do. Clashes get a yellow outline. Your draft stays in this browser until you copy it.":"Tap a key to see what it does on each system. Switch the layer to see the Shift versions."}</p>${changesHtml()}`; bindEdit(); return; }
+  const k=combo(id,S.shift); const bs=on(id,S.shift);
+  const clash=typingClash(id,S.shift);
+  let h=`<div class="k">${esc(shown(k))}</div>`;
+  if(!bs.length) h+=`<div class="a muted">Free</div>`;
+  bs.forEach(b=>{
+    h+=`<div class="a">${esc(b.action)}</div><div class="sys">`+DATA.systems.map(s=>`<b>${esc(s.name)}</b><span class="${avail(b,s.id)?"":"na"}">${avail(b,s.id)?esc(note(b,s.id)||"yes"):"not on "+esc(s.wm)}</span>`).join("")+`</div>`;
+    if(b.mode){ const m=DATA.modes.find(x=>x.id===b.mode); if(m) h+=`<p class="muted">Opens the ${esc(m.name.toLowerCase())} mode (below).</p>`; }
+  });
+  if(bs.filter(x=>avail(x)).length>1) h+=`<p class="warn">Clash: ${bs.length} actions on this key.</p>`;
+  if(clash) h+=`<p class="warn">On ${esc(sysObj().name)} this combination types ${esc(clash)}.</p>`;
+  if(S.mode==="edit"){
+    h+=`<h3 style="margin-top:16px">Put here</h3><select id="assign"><option value="">Choose an action…</option>`+DATA.bindings.map((b,i)=>parse(b.keys).mod&&!parse(b.keys).other?`<option value="${i}">${esc(b.action)} (now ${esc(shown(b.keys))})</option>`:"").join("")+`</select><div class="edit-row">${bs.length?'<button class="btn" id="clear">Free this key</button>':""}</div>`;
+  }
+  h+=changesHtml();
+  d.innerHTML=h; bindEdit();
+}
+function changesHtml(){
+  if(S.mode!=="edit") return "";
+  const ch=DATA.bindings.map((b,i)=>b.keys!==orig[i]?`<li>${esc(b.action)}: <span class="mono">${esc(orig[i])}</span> → <span class="mono">${esc(b.keys||"none")}</span></li>`:"").join("");
+  return `<h3 style="margin-top:18px">Your changes</h3>${ch?`<ul class="changes">${ch}</ul>`:'<p class="muted">None yet.</p>'}<div class="edit-row"><button class="btn pri" id="copy">Copy keymap.json</button><button class="btn" id="reset">Undo all</button></div><div class="feedback" id="copied"></div>`;
+}
+function bindEdit(){
+  const a=$("assign"); if(a) a.onchange=()=>{ if(a.value==="") return; DATA.bindings[+a.value].keys=combo(S.sel,S.shift); save(); render(); };
+  const c=$("clear"); if(c) c.onclick=()=>{ on(S.sel,S.shift).forEach(b=>b.keys=""); save(); render(); };
+  const r=$("reset"); if(r) r.onclick=()=>{ DATA.bindings.forEach((b,i)=>b.keys=orig[i]); save(); render(); };
+  const cp=$("copy"); if(cp) cp.onclick=async()=>{ const out={...DATA,bindings:DATA.bindings.filter(b=>b.keys)}; try{ await navigator.clipboard.writeText(JSON.stringify(out,null,2)+"\n"); $("copied").textContent="Copied: paste it over keymap/keymap.json, then run keymap/build.py."; }catch(e){ $("copied").textContent="The browser refused the clipboard."; } };
+}
+function save(){ store.set("keymap-draft-v1",DATA.bindings.map(b=>b.keys)); }
+
+function pool(){ return DATA.bindings.filter(b=>{const p=parse(b.keys);return b.keys&&p.mod&&!p.other&&avail(b)&&S.groups.includes(b.group)}); }
+function nextQ(){ const p=pool(); if(!p.length){ S.q=null; $("prompt").textContent="Pick a group above."; return; } let q; do{ q=p[Math.floor(Math.random()*p.length)]; }while(p.length>1&&q===S.q); S.q=q; $("prompt").textContent=q.action[0].toUpperCase()+q.action.slice(1); }
+function flash(id,cls){ const el=document.querySelector(`.key[data-id="${CSS.escape(id)}"]`); if(!el) return; el.classList.remove("hit","miss"); void el.offsetWidth; el.classList.add(cls); }
+function answer(id,shift){
+  if(!S.q) return; const want=parse(S.q.keys); const wid=idOf(want.key);
+  S.total++;
+  if(wid===id && want.shift===shift){ S.right++; S.streak++; if(S.streak>S.best){S.best=S.streak;store.set("keymap-best",S.best);} $("fb").className="feedback ok"; $("fb").textContent="Right: "+shown(S.q.keys); flash(id,"hit"); nextQ(); }
+  else { S.streak=0; const got=on(id,shift).find(b=>avail(b)); $("fb").className="feedback no"; $("fb").textContent=`No: ${shown(combo(id,shift))} is ${got?got.action:"free"}. It is ${shown(S.q.keys)}.`; flash(id,"miss"); setLayer(want.shift); S.sel=wid; render(); }
+  $("sc").textContent=S.right+"/"+S.total; $("st").textContent=S.streak; $("best").textContent=S.best;
+}
+
+function setLayer(sh){ S.shift=sh; $("l0").setAttribute("aria-pressed",!sh); $("l1").setAttribute("aria-pressed",sh); }
+function render(){ drawKeyboard(); drawDetail(); drawRef(); $("modline").textContent=`On ${sysObj().name} (${sysObj().wm}), Mod is ${sysObj().mod}.`; }
+
+function drawRef(){
+  const head="<thead><tr><th>Keys</th><th>Action</th>"+DATA.systems.map(s=>`<th>${esc(s.name)}</th>`).join("")+"</tr></thead>";
+  const body=DATA.groups.map(g=>`<tr class="gh" style="--c:var(${GROUPS[g.id]})"><td colspan="${2+DATA.systems.length}">${esc(g.name)}</td></tr>`+DATA.bindings.filter(b=>b.group===g.id&&b.keys).map(b=>`<tr><td><code>${esc(shown(b.keys))}</code></td><td>${esc(b.action)}</td>`+DATA.systems.map(s=>`<td class="${avail(b,s.id)?"":"na"}">${avail(b,s.id)?esc(note(b,s.id)||"✓"):"—"}</td>`).join("")+"</tr>").join("")).join("");
+  $("ref").innerHTML=head+"<tbody>"+body+"</tbody>";
+}
+
+$("systems").innerHTML=DATA.systems.map(s=>`<button data-s="${esc(s.id)}" aria-pressed="${s.id===S.sys}">${esc(s.name)}<small>${esc(s.wm)}</small></button>`).join("");
+$("legend").innerHTML=DATA.groups.map(g=>`<span style="--c:var(${GROUPS[g.id]})">${esc(g.name)}</span>`).join("")+'<span style="--c:repeating-linear-gradient(135deg,#ccc 0 3px,#999 3px 6px)">not on this system</span><span style="--c:#ffd400">clash</span>';
+$("pgroups").innerHTML=DATA.groups.map(g=>`<button class="chip" data-g="${esc(g.id)}" style="--c:var(${GROUPS[g.id]})" aria-pressed="${S.groups.includes(g.id)}">${esc(g.name)}</button>`).join("");
+$("modelist").innerHTML=DATA.modes.map(m=>`<div class="card"><h3>${esc(m.name)} <span class="mono muted">${esc(m.enter)}</span></h3><dl>${m.keys.map(k=>`<dt>${esc(k.key)}</dt><dd>${esc(k.action)}</dd>`).join("")}</dl></div>`).join("");
+$("rules").innerHTML=DATA.rules.map(r=>`<li>${esc(r)}</li>`).join("");
+
+$("systems").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.sys=b.dataset.s;store.set("keymap-sys",S.sys);[...$("systems").children].forEach(x=>x.setAttribute("aria-pressed",x===b));nextQ();render();};
+$("l0").onclick=()=>{setLayer(false);render();};
+$("l1").onclick=()=>{setLayer(true);render();};
+$("m-learn").onclick=()=>{S.mode="learn";$("m-learn").setAttribute("aria-pressed",true);$("m-edit").setAttribute("aria-pressed",false);render();};
+$("m-edit").onclick=()=>{S.mode="edit";$("m-edit").setAttribute("aria-pressed",true);$("m-learn").setAttribute("aria-pressed",false);render();};
+$("kb").onclick=e=>{const k=e.target.closest(".key");if(!k||!k.dataset.id)return;const id=k.dataset.id;
+  if(id==="lshift"||id==="rshift"){setLayer(!S.shift);render();return;}
+  S.sel=id;render();};
+$("pgroups").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const g=b.dataset.g;S.groups=S.groups.includes(g)?S.groups.filter(x=>x!==g):[...S.groups,g];store.set("keymap-groups",S.groups);b.setAttribute("aria-pressed",S.groups.includes(g));nextQ();};
+$("skip").onclick=()=>{if(!S.q)return;const p=parse(S.q.keys);S.streak=0;$("st").textContent=0;setLayer(p.shift);S.sel=idOf(p.key);$("fb").className="feedback";$("fb").textContent=`${shown(S.q.keys)}: ${S.q.action}.`;render();nextQ();};
+document.addEventListener("keydown",e=>{
+  if(e.target.closest&&e.target.closest("select,input,textarea"))return;
+  if(e.key==="Shift"){setLayer(true);render();return;}
+  let id=CODE[e.code]; if(!id&&/^Key[A-Z]$/.test(e.code))id=e.code.slice(3).toLowerCase(); if(!id&&/^Digit\d$/.test(e.code))id=e.code.slice(5);
+  if(!id||e.ctrlKey||e.metaKey)return;
+  if(S.mode==="learn"){e.preventDefault();answer(id,e.shiftKey);}
+});
+document.addEventListener("keyup",e=>{if(e.key==="Shift"&&S.shift){setLayer(false);render();}});
+const ro=new ResizeObserver(()=>drawKeyboard()); ro.observe(document.body);
+nextQ(); render();
+}
+</script>
+</body>
+</html>
