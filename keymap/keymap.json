@@ -158,14 +158,18 @@
       "keys": "Mod+Shift+Space",
       "group": "win",
       "action": "floating / tiling",
-      "short": "float"
+      "short": "float",
+      "on": {
+        "gnome": "Forge"
+      }
     },
     {
       "keys": "Mod+e",
       "group": "win",
       "action": "flip the split (side by side / stacked)",
       "on": {
-        "aero": false
+        "aero": false,
+        "gnome": "Forge"
       },
       "short": "split"
     },
@@ -174,7 +178,8 @@
       "group": "win",
       "action": "tabs (tabbed layout) on / off",
       "on": {
-        "aero": "accordion layout"
+        "aero": "accordion layout",
+        "gnome": "Forge"
       },
       "short": "tabs"
     },
@@ -298,13 +303,17 @@
       "keys": "Mod+Tab",
       "group": "ws",
       "action": "back to the last workspace",
-      "short": "last ws"
+      "short": "last ws",
+      "on": {
+        "gnome": "space-bar extension"
+      }
     },
     {
       "keys": "Mod+Shift+Tab",
       "group": "ws",
       "action": "send to the next monitor",
       "on": {
+        "gnome": "window to the monitor on the right",
         "aero": "moves the whole workspace"
       },
       "short": "monitor"
@@ -327,6 +336,7 @@
       "action": "focus the previous monitor",
       "short": "‹ mon",
       "on": {
+        "gnome": false,
         "aero": false
       }
     },
@@ -336,6 +346,7 @@
       "action": "focus the next monitor",
       "short": "mon ›",
       "on": {
+        "gnome": false,
         "aero": false
       }
     },
@@ -386,12 +397,24 @@
       "group": "app",
       "action": "launcher: apps and open windows",
       "on": {
-        "gnome": "Switcher",
+        "gnome": "Switcher (launcher)",
         "hypr": "wofi",
         "sway": "fuzzel",
         "aero": "Raycast (also on Cmd+Space)"
       },
       "short": "launch"
+    },
+    {
+      "keys": "Mod+y",
+      "group": "app",
+      "action": "find an open window by name",
+      "short": "find",
+      "on": {
+        "gnome": "Switcher",
+        "hypr": "rofi (window mode)",
+        "sway": "rofi (window mode)",
+        "aero": "Raycast (Switch Windows)"
+      }
     },
     {
       "keys": "Ctrl+Shift+Esc",
@@ -498,7 +521,7 @@
       "action": "session mode: shut down, restart, log out, lock",
       "mode": "session",
       "on": {
-        "gnome": "GNOME has no modes: opens the power-off dialog"
+        "gnome": "own extension session-mode@rgpb (a dialog that takes one key)"
       },
       "short": "session"
     },

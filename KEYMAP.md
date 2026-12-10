@@ -43,9 +43,9 @@ open `keymap/keymap.html` in a browser.
 | `Mod+Shift+l` | move the window right |  |
 | `Mod+x` | close the window |  |
 | `Mod+f` | fullscreen |  |
-| `Mod+Shift+Space` | floating / tiling |  |
-| `Mod+e` | flip the split (side by side / stacked) | macOS: — |
-| `Mod+w` | tabs (tabbed layout) on / off | macOS: accordion layout |
+| `Mod+Shift+Space` | floating / tiling | Fedora: Forge |
+| `Mod+e` | flip the split (side by side / stacked) | Fedora: Forge; macOS: — |
+| `Mod+w` | tabs (tabbed layout) on / off | Fedora: Forge; macOS: accordion layout |
 | `Mod+r` | resize mode | Fedora: GNOME has no modes: keyboard resize with the arrows, Enter ends |
 | `Mod+Shift+-` | scratchpad: show / hide | Fedora: —; macOS: — |
 
@@ -69,12 +69,12 @@ open `keymap/keymap.html` in a browser.
 | `Mod+Shift+8` | send the window to workspace 6 |  |
 | `Mod+Shift+9` | send the window to workspace 7 |  |
 | `Mod+Shift+0` | send the window to workspace 8 |  |
-| `Mod+Tab` | back to the last workspace |  |
-| `Mod+Shift+Tab` | send to the next monitor | macOS: moves the whole workspace |
+| `Mod+Tab` | back to the last workspace | Fedora: space-bar extension |
+| `Mod+Shift+Tab` | send to the next monitor | Fedora: window to the monitor on the right; macOS: moves the whole workspace |
 | `Mod+Ctrl+h` | previous workspace |  |
 | `Mod+Ctrl+l` | next workspace |  |
-| `Mod+,` | focus the previous monitor | macOS: — |
-| `Mod+.` | focus the next monitor | macOS: — |
+| `Mod+,` | focus the previous monitor | Fedora: —; macOS: — |
+| `Mod+.` | focus the next monitor | Fedora: —; macOS: — |
 
 ## Apps
 
@@ -87,7 +87,8 @@ open `keymap/keymap.html` in a browser.
 | `Mod+d` | Brave |  |
 | `Mod+z` | Zen |  |
 | `Mod+g` | home folder (file manager) |  |
-| `Mod+Space` | launcher: apps and open windows | Fedora: Switcher; Arch: wofi; NixOS: fuzzel; macOS: Raycast (also on Cmd+Space) |
+| `Mod+Space` | launcher: apps and open windows | Fedora: Switcher (launcher); Arch: wofi; NixOS: fuzzel; macOS: Raycast (also on Cmd+Space) |
+| `Mod+y` | find an open window by name | Fedora: Switcher; Arch: rofi (window mode); NixOS: rofi (window mode); macOS: Raycast (Switch Windows) |
 | `Ctrl+Shift+Esc` | system monitor |  |
 
 ## System
@@ -111,7 +112,7 @@ open `keymap/keymap.html` in a browser.
 
 | Keys | Action | Differences |
 |---|---|---|
-| `Mod+Shift+e` | session mode: shut down, restart, log out, lock | Fedora: GNOME has no modes: opens the power-off dialog |
+| `Mod+Shift+e` | session mode: shut down, restart, log out, lock | Fedora: own extension session-mode@rgpb (a dialog that takes one key) |
 | `Mod+Shift+m` | service mode (AeroSpace) | Fedora: —; Arch: —; NixOS: — |
 | `Ctrl+Alt+Del` | log out | Arch: —; NixOS: —; macOS: — |
 
