@@ -1,0 +1,9 @@
+# AUR packages, built with paru (installed by the aur step). One per line.
+# Zen is not here: it comes from its own installer on every system (common
+# user-tools step).
+
+brave-bin                 # Mod+d
+google-chrome
+spotify
+limine-mkinitcpio-hook    # writes /boot/limine.conf and keeps a copy of each snapshot's kernel
+limine-snapper-sync       # adds a boot entry for every snapper snapshot (Limine menu: Snapshots)

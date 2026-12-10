@@ -1,0 +1,117 @@
+# pacman packages installed on every machine. One per line, exact package name.
+# Occasional tools go in pacman-extras.txt (installed with --extras).
+# AUR packages go in aur.txt. archinstall already installed the base system,
+# the kernel, NetworkManager, pipewire and bluez (archinstall/config.json).
+
+# --- shell & terminal
+zsh
+stow
+tmux
+fzf
+zoxide
+starship
+alacritty
+vim
+neovim
+tree-sitter-cli       # nvim-treesitter parsers
+ripgrep               # telescope live grep
+fd
+shellcheck            # bash linter (nvim, setup/ scripts)
+wl-clipboard          # wl-copy / wl-paste
+htop
+btop                  # Ctrl+Shift+Esc
+fastfetch
+jq
+unzip
+man-db
+
+# --- yazi (Mod+g) and its previews
+yazi
+ffmpegthumbnailer
+poppler
+7zip
+imagemagick
+
+# --- git
+git
+git-lfs
+github-cli
+
+# --- productivity
+just
+task
+timew
+pass
+
+# --- build (base-devel: make, gcc... also needed to build AUR packages)
+base-devel
+gettext
+
+# --- languages
+go
+nodejs
+npm
+uv
+python-ipykernel
+python-pymupdf
+python-pypdf           # PyPDF2 successor (import pypdf); Arch has no PyPDF2
+python-reportlab
+
+# --- database clients
+postgresql
+valkey                # redis-cli
+
+# --- containers
+docker
+docker-buildx
+docker-compose
+
+# --- documents
+texlive-binextra      # latexmk
+texlive-latexextra
+zathura
+zathura-pdf-poppler
+graphviz
+ghostscript
+
+# --- snapshots (archinstall sets up snapper; snap-pac takes one around every pacman run)
+snap-pac
+inotify-tools             # limine-snapper-sync notices new snapshots at once
+
+# --- Hyprland desktop
+hyprland
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk    # file pickers, dark mode for GTK apps
+hyprpolkitagent           # password prompts of GUI apps
+hyprlock                  # Mod+Shift+e, l
+hyprpaper                 # wallpaper
+waybar
+rofi                      # Mod+Space apps, Mod+y windows, menus
+swaync                    # notifications (Mod+v, Mod+n, Mod+Shift+n)
+cliphist                  # Mod+Shift+v
+grim                      # screenshots
+slurp                     # pick a region
+satty                     # annotate a screenshot (Mod+Shift+c)
+brightnessctl
+swayosd                   # volume / brightness pop-up
+playerctl
+wiremix                   # audio mixer (TUI)
+bluetui                   # bluetooth (TUI)
+nwg-displays              # Mod+Shift+d
+nwg-look                  # GTK theme, fonts, cursor
+network-manager-applet    # tray icon for wifi
+qt5-wayland
+qt6-wayland
+xdg-user-dirs
+gnome-keyring             # secrets for browsers, gh, git
+noto-fonts
+noto-fonts-emoji
+ttf-0xproto-nerd
+
+# --- hardware: Intel graphics and audio (ASUS VivoBook, Iris Xe). Harmless elsewhere.
+vulkan-intel
+intel-media-driver        # video decoding in browsers
+sof-firmware              # sound on recent Intel laptops
+
+# --- apps
+firefox

@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Mod+Shift+s: every setting from the keyboard. One menu for the things GNOME keeps in its top-right
+# panel; each entry opens a small terminal app or a settings window.
+
+tui="alacritty --class tui -e"
+choice="$(printf '%s\n' \
+  "󰖩  Wi-Fi and network" \
+  "󰂯  Bluetooth" \
+  "󰕾  Sound" \
+  "󰍹  Displays" \
+  "󰔎  Appearance (GTK theme, fonts, cursor)" \
+  "󰂛  Do not disturb on / off" \
+  "  Hyprland config" |
+  rofi -dmenu -i -p settings)"
+
+case "$choice" in
+  *Wi-Fi*)       exec $tui nmtui ;;
+  *Bluetooth*)   exec $tui bluetui ;;
+  *Sound*)       exec $tui wiremix ;;
+  *Displays*)    exec nwg-displays ;;
+  *Appearance*)  exec nwg-look ;;
+  *disturb*)     exec swaync-client -d -sw ;;
+  *Hyprland*)    exec alacritty -e nvim "$HOME/.config/hypr/hyprland.lua" ;;
+esac

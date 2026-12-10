@@ -1,0 +1,55 @@
+{
+  "$schema": "/etc/xdg/swaync/configSchema.json",
+  "positionX": "right",
+  "positionY": "top",
+  "control-center-positionX": "right",
+  "control-center-positionY": "top",
+  "control-center-margin-top": 6,
+  "control-center-margin-right": 6,
+  "control-center-width": 400,
+  "notification-window-width": 380,
+  "timeout": 6,
+  "timeout-low": 3,
+  "timeout-critical": 0,
+  "fit-to-screen": false,
+  "hide-on-action": true,
+  "widgets": ["buttons-grid", "volume", "backlight", "mpris", "title", "dnd", "notifications"],
+  "widget-config": {
+    "buttons-grid": {
+      "buttons-per-row": 4,
+      "actions": [
+        {
+          "label": "󰖩  Wi-Fi",
+          "type": "toggle",
+          "command": "sh -c '[ \"$SWAYNC_TOGGLE_STATE\" = true ] && nmcli radio wifi on || nmcli radio wifi off'",
+          "update-command": "sh -c 'nmcli radio wifi | grep -q enabled && echo true || echo false'"
+        },
+        {
+          "label": "󰂯  BT",
+          "type": "toggle",
+          "command": "sh -c 'if [ \"$SWAYNC_TOGGLE_STATE\" = true ]; then rfkill unblock bluetooth; sleep 0.5; bluetoothctl power on; else bluetoothctl power off; fi'",
+          "update-command": "sh -c 'bluetoothctl show | grep -q \"Powered: yes\" && echo true || echo false'"
+        },
+        {
+          "label": "󰀝  Plane",
+          "type": "toggle",
+          "command": "sh -c '[ \"$SWAYNC_TOGGLE_STATE\" = true ] && rfkill block all || rfkill unblock all'",
+          "update-command": "sh -c 'rfkill list | grep -q \"Soft blocked: no\" && echo false || echo true'"
+        },
+        {
+          "label": "󰌾  Lock",
+          "command": "sh -c 'swaync-client -cp; hyprlock'"
+        },
+        { "label": "󰤨  Networks", "command": "sh -c 'swaync-client -cp; alacritty --class tui -e nmtui'" },
+        { "label": "󰂱  Devices",  "command": "sh -c 'swaync-client -cp; alacritty --class tui -e bluetui'" },
+        { "label": "󰕾  Sound",    "command": "sh -c 'swaync-client -cp; alacritty --class tui -e wiremix'" },
+        { "label": "󰒓  More",     "command": "sh -c 'swaync-client -cp; rofi-settings'" }
+      ]
+    },
+    "volume": { "label": "󰕾", "show-per-app": true, "show-per-app-icon": true, "expand-button-label": "󰅀", "collapse-button-label": "󰅃" },
+    "backlight": { "label": "󰃠", "device": "intel_backlight" },
+    "mpris": { "image-size": 48 },
+    "title": { "text": "Notifications", "clear-all-button": true, "button-text": "clear" },
+    "dnd": { "text": "Do not disturb" }
+  }
+}

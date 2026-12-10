@@ -1,0 +1,20 @@
+{
+  "archinstall-language": "English",
+  "app_config": {
+    "audio_config": { "audio": "pipewire" },
+    "bluetooth_config": { "enabled": true },
+    "power_management_config": { "power_management": "power-profiles-daemon" },
+    "fonts_config": { "fonts": ["noto-fonts", "noto-fonts-emoji"] }
+  },
+  "bootloader_config": { "bootloader": "Limine", "uki": false, "removable": false },
+  "hostname": "pandarch",
+  "kernels": ["linux"],
+  "locale_config": { "kb_layout": "es", "sys_enc": "UTF-8", "sys_lang": "en_US" },
+  "network_config": { "type": "nm" },
+  "ntp": true,
+  "packages": ["git", "vim"],
+  "pacman_config": { "color": true, "parallel_downloads": 10 },
+  "profile_config": { "profile": { "main": "Minimal" } },
+  "swap": { "enabled": true, "algorithm": "zstd" },
+  "timezone": "Europe/Madrid"
+}

@@ -1,0 +1,4 @@
+# GitHub repos to clone: owner/name  destination
+
+rubengpb/daily-work  ~/personal/daily-work
+rubengpb/learning    ~/personal/learning

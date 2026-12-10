@@ -1,0 +1,21 @@
+/* rofi: Mod+Space apps, Mod+y open windows, Mod+Shift+v clipboard, Mod+s settings.
+   Vim keys: Ctrl+j / Ctrl+k move, Enter opens, Esc closes. */
+
+configuration {
+    modi: "drun,window";
+    show-icons: true;
+    drun-display-format: "{name}";
+    window-format: "{w}  {c}  {t}";
+    matching: "fuzzy";
+    sort: true;
+    kb-row-down: "Down,Control+j,Control+n";
+    kb-row-up: "Up,Control+k,Control+p";
+    kb-remove-to-eol: "";
+    kb-accept-entry: "Return,KP_Enter";
+    kb-mode-next: "Control+l,Tab";
+    kb-mode-previous: "Control+h,ISO_Left_Tab";
+    kb-mode-complete: "";
+    kb-remove-char-back: "BackSpace,Shift+BackSpace";
+}
+
+@import "mocha.rasi"

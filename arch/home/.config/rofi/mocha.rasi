@@ -1,0 +1,45 @@
+/* Catppuccin Mocha, square and thin like the window borders. */
+
+* {
+    bg:      #1e1e2e;
+    bg-alt:  #313244;
+    fg:      #cdd6f4;
+    fg-dim:  #6c7086;
+    accent:  #cba6f7;
+
+    background-color: transparent;
+    text-color: @fg;
+    font: "0xProto Nerd Font 12";
+}
+
+window {
+    width: 600px;
+    background-color: @bg;
+    border: 1px;
+    border-color: @accent;
+    border-radius: 4px;
+}
+
+mainbox { padding: 8px; spacing: 8px; }
+
+inputbar {
+    children: [ prompt, entry ];
+    spacing: 8px;
+    padding: 6px 8px;
+    background-color: @bg-alt;
+    border-radius: 4px;
+}
+
+prompt { text-color: @accent; }
+entry { placeholder: ""; }
+
+listview { lines: 10; scrollbar: false; spacing: 2px; }
+
+element { padding: 4px 8px; spacing: 8px; border-radius: 4px; }
+element selected { background-color: @bg-alt; text-color: @accent; }
+element-icon { size: 20px; }
+element-text { text-color: inherit; }
+
+mode-switcher { spacing: 4px; }
+button { padding: 4px; text-color: @fg-dim; }
+button selected { text-color: @accent; }
