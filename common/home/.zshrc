@@ -38,23 +38,6 @@ autoload -Uz compinit && compinit
 autoload -z edit-command-line
 zle -N edit-command-line
 
-## Load uv autocompletion if exists
-if [[ -a /etc/bash_completion.d/uv ]]; then
-  source /etc/bash_completion.d/uv
-fi
-
-## Load uvx autocompletion if exists
-if [[ -a /etc/bash_completion.d/uvx ]]; then
-  source /etc/bash_completion.d/uvx
-fi
-
-## Load rabbitmqadmin autocompletion if exists
-if [[ -a /etc/bash_completion.d/rabbitmqadmin ]]; then
-  source /etc/bash_completion.d/rabbitmqadmin
-fi
-
-complete -C '/usr/local/bin/aws_completer' aws
-
 zinit cdreplay -q
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
@@ -89,17 +72,13 @@ zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls --color $realpath'
 zstyle ':fzf-tab:complete:__zoxide_z:*' fzf-preview 'ls --color $realpath'
 
 # Aliases
-alias pof='poweroff'
 alias :q='exit'
 alias ls='ls --color'
 alias lla='ls -lah'
-alias nvim='nvim'
 alias c='clear'
 alias aenv='source .venv/bin/activate'
-alias cenv='python -m venv .venv'
+alias cenv='python3 -m venv .venv'
 alias denv='rm -r -I -v .venv'
-alias bat=batcat
-alias xsell='xsel --clipboard'
 alias n='nvim'
 alias v='vim'
 alias nvimx='NVIM_APPNAME=nvimexample nvim'
@@ -107,55 +86,21 @@ alias cl='claude'
 alias j='just'
 
 # Shell integrations
-[ -f /usr/share/fzf/shell/key-bindings.zsh ] && source /usr/share/fzf/shell/key-bindings.zsh
-
-# asdf (only with setup/bootstrap.sh --extras)
-[ -f "$HOME/.asdf/asdf.sh" ] && . "$HOME/.asdf/asdf.sh"
-[ -f "$HOME/.asdf/completions/asdf.bash" ] && . "$HOME/.asdf/completions/asdf.bash"
+command -v fzf >/dev/null && source <(fzf --zsh)
 
 # Paths
 export PATH="$HOME/.local/bin:$PATH"
-export PATH="$PATH:/usr/local/go/bin"
-export GOPATH=$HOME/go
-export PATH="$PATH:$GOPATH/bin"
-
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-
 export PATH="$PATH:$HOME/.node/bin"
-
-export PATH=$PATH:/home/rgpb/.spicetify
 
 # Set neovim as the default editor
 export EDITOR=nvim
 
-#THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
-export SDKMAN_DIR="$HOME/.sdkman"
-[[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
-
-[ -f "/home/rgpb/.ghcup/env" ] && . "/home/rgpb/.ghcup/env" # ghcup-envexport PATH="$HOME/.ghcup/bin:$PATH"
-
-
 # Avoid warning message
 typeset -g POWERLEVEL9K_INSTANT_PROMPT=quiet
 
-
-# BEGIN opam configuration
-# This is useful if you're using opam as it adds:
-#   - the correct directories to the PATH
-#   - auto-completion for the opam binary
-# This section can be safely removed at any time if needed.
-[[ ! -r '/home/rgpb/.opam/opam-init/init.zsh' ]] || source '/home/rgpb/.opam/opam-init/init.zsh' > /dev/null 2> /dev/null
-# END opam configuration
-
-[ -f "/home/rgpb/.ghcup/env" ] && . "/home/rgpb/.ghcup/env" # ghcup-env
-[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env" # rustup
-# opencode
-export PATH=/home/rgpb/.opencode/bin:$PATH
-
-# railway (setup/ installs it without letting it edit this file)
-[ -f "$HOME/.railway/env" ] && source "$HOME/.railway/env"
+# What only one system needs (toolchains, completions, aliases) lives in
+# <system>/home/.config/zsh/os.zsh of the dotfiles repo.
+[ -f "$HOME/.config/zsh/os.zsh" ] && source "$HOME/.config/zsh/os.zsh"
 
 # zoxide must be initialized last (its doctor warns otherwise)
-eval "$(zoxide init --cmd cd zsh)"
+command -v zoxide >/dev/null && eval "$(zoxide init --cmd cd zsh)"

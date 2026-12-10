@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Claude Code status line: model · effort │ session name │ dir (branch) │ context usage
+# Claude Code status line: model · effort │ session name │ context usage │ limits
+# Portable: Linux and macOS (its /bin/bash 3.2 and BSD tools).
 input=$(cat)
 [ -n "$CLAUDE_STATUSLINE_DUMP" ] && printf "%s" "$input" > "$CLAUDE_STATUSLINE_DUMP"
 # Extract every field in a single jq call (each extra jq fork costs ~5ms).
@@ -9,7 +10,6 @@ eval "$(jq -r '
   @sh "model_id=\(.model.id | n)",
   @sh "sname=\(.session_name | n)",
   @sh "tpath=\(.transcript_path | n)",
-  @sh "dir=\(.workspace.current_dir // .cwd | n)",
   @sh "effort=\((.effort | objects | .level) // (.effort | strings) | n)",
   @sh "pct=\(.context_window.used_percentage | n)",
   @sh "size=\(.context_window.context_window_size | n)",
@@ -17,7 +17,7 @@ eval "$(jq -r '
   @sh "rl5_pct=\(.rate_limits.five_hour.used_percentage | n) rl5_reset=\(.rate_limits.five_hour.resets_at | n)",
   @sh "rl7_pct=\(.rate_limits.seven_day.used_percentage | n) rl7_reset=\(.rate_limits.seven_day.resets_at | n)"
 ' <<<"$input")"
-printf -v now '%(%s)T' -1
+now=$(date +%s)
 
 if [ -z "$effort" ] && [ -f ~/.claude/settings.json ]; then
   effort=$(jq -r --arg m "$model_id" '.modelSettings[$m].effortLevel // .effortLevel // empty' ~/.claude/settings.json 2>/dev/null)
@@ -25,11 +25,8 @@ fi
 
 # Session name: stdin field first; if absent, the latest rename recorded in the transcript.
 if [ -z "$sname" ] && [ -f "$tpath" ]; then
-  sname=$(tac "$tpath" | grep -a -m1 '"type":"custom-title"' | jq -r '.customTitle // empty' 2>/dev/null)
+  sname=$( { tac "$tpath" 2>/dev/null || tail -r "$tpath"; } | grep -a -m1 '"type":"custom-title"' | jq -r '.customTitle // empty' 2>/dev/null)
 fi
-
-[ -n "$dir" ] && branch=$(git -C "$dir" branch --show-current 2>/dev/null)
-short_dir=${dir/#$HOME/\~}
 
 if [ -z "$pct" ] && [ -n "$size" ] && [ "$size" -gt 0 ] 2>/dev/null; then
   pct=$(( used * 100 / size ))
@@ -46,12 +43,10 @@ bar() {
 
 k() { [ -n "$1" ] && [ "$1" -gt 0 ] 2>/dev/null && echo "$(( $1 / 1000 ))k"; }
 
-dim=$'\e[2m'; rst=$'\e[0m'; cyan=$'\e[36m'; mag=$'\e[35m'; blue=$'\e[34m'; yellow=$'\e[33m'
+dim=$'\e[2m'; rst=$'\e[0m'; cyan=$'\e[36m'; mag=$'\e[35m'; yellow=$'\e[33m'
 out="${cyan}${model}${rst}"
 [ -n "$effort" ] && out+=" ${dim}·${rst} ${mag}${effort}${rst}"
 [ -n "$sname" ] && out+=" ${dim}│${rst} ${yellow}${sname}${rst}"
-out+=" ${dim}│${rst} ${blue}${short_dir}${rst}"
-[ -n "$branch" ] && out+=" ${dim}(${branch})${rst}"
 if [ -n "$pct" ]; then
   p=${pct%.*}
   if [ "$p" -lt 50 ]; then c=$'\e[32m'; elif [ "$p" -lt 80 ]; then c=$'\e[33m'; else c=$'\e[31m'; fi
@@ -83,7 +78,10 @@ usage_cache=${XDG_CACHE_HOME:-$HOME/.cache}/claude-usage.json
 usage_ttl=120
 refresh_usage() {
   local tok tmp
-  tok=$(jq -r '.claudeAiOauth.accessToken // empty' ~/.claude/.credentials.json 2>/dev/null)
+  # Linux keeps the OAuth credentials in ~/.claude/.credentials.json, macOS in the login Keychain
+  tok=$( { cat ~/.claude/.credentials.json 2>/dev/null ||
+          security find-generic-password -s "Claude Code-credentials" -w 2>/dev/null; } |
+        jq -r '.claudeAiOauth.accessToken // empty' 2>/dev/null)
   [ -z "$tok" ] && return
   tmp=$(mktemp)
   # The token reaches curl through stdin (printf is a builtin), never in argv: ps cannot see it.
@@ -95,7 +93,7 @@ refresh_usage() {
     rm -f "$tmp"
   fi
 }
-age=$(( now - $(stat -c %Y "$usage_cache" 2>/dev/null || echo 0) ))
+age=$(( now - $(stat -c %Y "$usage_cache" 2>/dev/null || stat -f %m "$usage_cache" 2>/dev/null || echo 0) ))
 [ "$age" -gt "$usage_ttl" ] && (refresh_usage &) >/dev/null 2>&1
 if [ -f "$usage_cache" ]; then
   # resets_at is ISO 8601 with fractional seconds and offset; convert to epoch in jq

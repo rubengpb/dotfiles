@@ -7,7 +7,7 @@ One rule: **each modifier belongs to one owner**.
 | `Opt` | AeroSpace: windows, workspaces, apps, system |
 | `Cmd` | applications (the Linux `Ctrl`) |
 | `Ctrl` | terminal, vim, tmux (`C-Space` prefix, `C-hjkl` panes) |
-| `Opt` + keys AeroSpace leaves alone | Alt in Ghostty for tmux (`M-,` `M-.` `M-1…5`); typing `~ € \| @ #` etc. |
+| `Opt` + keys AeroSpace leaves alone | Alt in Ghostty for tmux (`M-1…5`); typing `~ € \| @ #` etc. |
 
 AeroSpace takes `Opt+key` from both Option keys, so it never binds `ñ` (`~`), `e` (`€`)
 or `1/2/3` (`| @ #`). Check this before adding a binding.
@@ -65,6 +65,6 @@ The dialogs cancel with `Esc` and confirm themselves after 60 s.
 ## tmux
 | Keys | Action |
 |---|---|
-| `Opt+,` `Opt+.` | previous / next window |
+| `C-Space n` `C-Space p` `C-Space <n>` | next / previous / window n (tmux defaults) |
 | `Opt+1…5` | sessionizer: aura, personal, tfg, normal, dotfiles |
 | `C-Space f` | sessionizer picker (fzf) |

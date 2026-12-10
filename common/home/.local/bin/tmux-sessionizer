@@ -4,15 +4,19 @@
 #   tmux-sessionizer <name>    jump straight to a project (aura, personal, tfg, normal, dotfiles)
 # A project can define its layout in an executable .tmux-sessionizer at its root;
 # it runs inside the new session's first window.
+# (macOS ships bash 3.2: no associative arrays, hence the case.)
 
-declare -A projects=(
-  [aura]=$HOME/AURA
-  [personal]=$HOME/personal
-  [tfg]=$HOME/university/tfg-mates/memoria
-  [normal]=$HOME
-  [dotfiles]=$HOME/dotfiles
-)
 order=(aura personal tfg normal dotfiles)
+
+project_dir() {
+  case $1 in
+    aura) echo "$HOME/AURA" ;;
+    personal) echo "$HOME/personal" ;;
+    tfg) echo "$HOME/university/tfg-mates/memoria" ;;
+    normal) echo "$HOME" ;;
+    dotfiles) echo "$HOME/dotfiles" ;;
+  esac
+}
 
 name=$1
 if [[ -z $name ]]; then
@@ -20,11 +24,12 @@ if [[ -z $name ]]; then
   [[ -z $name ]] && exit 0
 fi
 
-dir=${projects[$name]}
+dir=$(project_dir "$name")
 if [[ -z $dir ]]; then
   echo "tmux-sessionizer: unknown project '$name'" >&2
   exit 1
 fi
+mkdir -p "$dir"
 
 if ! tmux has-session -t="$name" 2>/dev/null; then
   tmux new-session -ds "$name" -c "$dir"

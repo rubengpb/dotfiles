@@ -14,7 +14,11 @@
 [push]
 	autoSetupRemote = true
 
-[includeIf "gitdir:~/AURA/**"]
+# Identity: personal everywhere but the work folders, which load the work
+# identity (kept out of this repo). One line per work folder.
+[includeIf "gitdir:~/AURA/"]
+  path = ~/AURA/.gitconfig
+[includeIf "gitdir:~/work/"]
   path = ~/AURA/.gitconfig
 
 [init]
@@ -26,6 +30,6 @@
 	required = true
 
 [credential "https://github.com"]
-	helper = !/usr/bin/gh auth git-credential
+	helper = !gh auth git-credential
 [credential "https://gist.github.com"]
-	helper = !/usr/bin/gh auth git-credential
+	helper = !gh auth git-credential
