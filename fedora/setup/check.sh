@@ -21,7 +21,8 @@ passed() { if ((errors == section_errors)); then ok "$1"; fi; }
 http_code() { curl -fsSL -o /dev/null -w '%{http_code}' --max-time 20 "$1" 2>/dev/null || true; }
 
 section "scripts: syntax"
-for f in "$SETUP"/*.sh "$SETUP"/steps/*.sh "$SETUP"/gnome/*.sh "$DOTFILES"/common/scripts/*.sh \
+for f in "$SETUP"/*.sh "$SETUP"/steps/*.sh "$SETUP"/gnome/*.sh "$DOTFILES"/common/setup/*.sh \
+  "$DOTFILES"/common/setup/steps/*.sh "$DOTFILES"/common/scripts/*.sh \
   "$DOTFILES"/common/home/.claude/statusline.sh "$DOTFILES"/common/home/.local/bin/tmux-sessionizer \
   "$DOTFILES"/install "$DOTFILES"/wallpapers/*.sh; do
   bash -n "$f" 2>/dev/null || fail "syntax error in ${f#"$DOTFILES"/}"
@@ -124,7 +125,7 @@ fi
 
 section "installers: URLs used by the steps answer"
 # Every literal https URL in the steps; the ones built from variables are skipped.
-urls="$(grep -ohE "https://[^ '\"<>|)]+" "$SETUP"/steps/*.sh | grep -v '\$' | sort -u)"
+urls="$(grep -ohE "https://[^ '\"<>|)]+" "$SETUP"/steps/*.sh "$DOTFILES"/common/setup/steps/*.sh | grep -v '\$' | sort -u)"
 while read -r u; do
   code="$(http_code "$u")"
   [[ "$code" == 200 ]] || fail "$u answers $code"

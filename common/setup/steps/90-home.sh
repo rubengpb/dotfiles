@@ -5,7 +5,7 @@ for d in usrtmp personal work studies; do
 done
 
 if ! gh auth status >/dev/null 2>&1; then
-  warn "gh is not logged in: run 'gh auth login', then: fedora/setup/bootstrap.sh home"
+  warn "gh is not logged in: run 'gh auth login', then: $SYSTEM/setup/bootstrap.sh home"
   exit 0
 fi
 

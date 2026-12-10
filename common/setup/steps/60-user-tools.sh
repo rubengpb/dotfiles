@@ -41,6 +41,8 @@ check_zshrc_untouched "$zshrc_before"
 if have claude; then run "$DOTFILES/common/scripts/claude-tui.sh"; fi
 if have zen; then run "$DOTFILES/common/scripts/zen-link.sh" || warn "zen-link failed: open Zen once, close it, re-run this step"; fi
 
+# pip --user: only where the system Python allows it (Fedora). Arch marks its
+# Python as externally managed: there the libraries are pacman packages.
 mapfile -t wanted < <(packages pip)
 missing=()
 for p in "${wanted[@]}"; do
@@ -48,7 +50,7 @@ for p in "${wanted[@]}"; do
 done
 if ((${#missing[@]})); then
   run python3 -m pip install --user "${missing[@]}"
-else
+elif ((${#wanted[@]})); then
   ok "pip: all ${#wanted[@]} packages installed"
 fi
 

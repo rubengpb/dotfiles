@@ -2,7 +2,7 @@
 
 zsh_path="$(command -v zsh || true)"
 if [[ -z "$zsh_path" ]]; then
-  warn "zsh missing (run the dnf step first)"
+  warn "zsh missing (run the packages step first)"
 elif [[ "$(readlink -f "$(getent passwd "$USER" | cut -d: -f7)")" == "$(readlink -f "$zsh_path")" ]]; then
   ok "login shell is zsh"
 else
@@ -19,7 +19,8 @@ else
 fi
 
 fonts="$HOME/.local/share/fonts"
-if compgen -G "$fonts/0xProtoNerdFont*.ttf" >/dev/null; then
+# Arch installs it as a package (ttf-0xproto-nerd); elsewhere it is downloaded.
+if compgen -G "$fonts/0xProtoNerdFont*.ttf" >/dev/null || fc-list 2>/dev/null | grep -q '0xProto Nerd Font'; then
   ok "0xProto Nerd Font"
 else
   run mkdir -p "$fonts"
@@ -28,12 +29,14 @@ else
 fi
 
 # Alacritty cannot draw the COLRv1 emoji font Fedora ships: use the CBDT build
-# (.config/fontconfig/fonts.conf rejects the COLRv1 one).
-if [[ -f "$fonts/NotoColorEmoji-CBDT.ttf" ]]; then
-  ok "Noto Color Emoji (CBDT)"
-else
-  run curl -fsSL -o "$fonts/NotoColorEmoji-CBDT.ttf" https://github.com/googlefonts/noto-emoji/raw/main/2D/fonts/NotoColorEmoji.ttf
-  fonts_changed=1
+# (fedora/home/.config/fontconfig/fonts.conf rejects the COLRv1 one).
+if [[ "$SYSTEM" == fedora ]]; then
+  if [[ -f "$fonts/NotoColorEmoji-CBDT.ttf" ]]; then
+    ok "Noto Color Emoji (CBDT)"
+  else
+    run curl -fsSL -o "$fonts/NotoColorEmoji-CBDT.ttf" https://github.com/googlefonts/noto-emoji/raw/main/2D/fonts/NotoColorEmoji.ttf
+    fonts_changed=1
+  fi
 fi
 
 if [[ -n "${fonts_changed:-}" ]]; then run fc-cache -f "$fonts"; fi
