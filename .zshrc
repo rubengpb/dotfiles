@@ -150,6 +150,7 @@ typeset -g POWERLEVEL9K_INSTANT_PROMPT=quiet
 # END opam configuration
 
 [ -f "/home/rgpb/.ghcup/env" ] && . "/home/rgpb/.ghcup/env" # ghcup-env
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env" # rustup
 # opencode
 export PATH=/home/rgpb/.opencode/bin:$PATH
 

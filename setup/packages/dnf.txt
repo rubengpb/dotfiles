@@ -13,6 +13,7 @@ vim-enhanced
 neovim
 tree-sitter-cli       # nvim-treesitter parsers
 ripgrep               # telescope live grep
+ShellCheck            # bash linter (nvim, setup/ scripts)
 xclip
 htop
 fastfetch

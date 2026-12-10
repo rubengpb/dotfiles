@@ -1,4 +1,4 @@
-# language toolchains: ghcup (haskell); with --extras: asdf (erlang/elixir), opam (ocaml)
+# language toolchains: ghcup (haskell); with --extras: asdf (erlang/elixir), rustup (rust), opam (ocaml)
 
 zshrc_before="$(zshrc_snapshot)"
 
@@ -31,6 +31,11 @@ if [[ -x "$HOME/.ghcup/bin/ghcup" ]]; then
   ok ghcup
 else
   run_installer https://get-ghcup.haskell.org env BOOTSTRAP_HASKELL_NONINTERACTIVE=1 sh
+fi
+
+# rustup comes from dnf-extras.txt; .zshrc sources ~/.cargo/env.
+if have rustup-init; then
+  if [[ -x "$HOME/.cargo/bin/rustup" ]]; then ok rustup; else run rustup-init -y --no-modify-path -c rust-analyzer; fi
 fi
 
 # opam comes from dnf-extras.txt; .zshrc already loads opam-init when present.

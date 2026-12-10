@@ -21,7 +21,8 @@ autoconf              # kerl (asdf-erlang)
 automake              # kerl (asdf-erlang)
 
 # --- other languages & tools
-java-25-openjdk-headless   # sdkman (.zshrc) manages other javas on demand
+java-25-openjdk-devel      # JDK (javac) for jdtls; sdkman (.zshrc) manages other javas on demand
+rustup                     # steps/70-languages.sh runs rustup-init
 yarnpkg
 dotnet-sdk-10.0
 z3
