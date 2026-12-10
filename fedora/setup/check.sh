@@ -69,17 +69,23 @@ fi
 if have gnome-shell; then
   shell_version="$(gnome-shell --version | grep -oE '[0-9]+' | head -1)"
   section "GNOME extensions: available for GNOME $shell_version"
-  mapfile -t uuids < <(read_list gnome-extensions)
-  for uuid in "${uuids[@]}"; do
+  mapfile -t entries < <(read_list gnome-extensions)
+  for entry in "${entries[@]}"; do
+    read -r uuid source url branch <<<"$entry"
     local_meta="$DOTFILES/fedora/home/.local/share/gnome-shell/extensions/$uuid/metadata.json"
-    if [[ -f "$local_meta" ]]; then
+    if [[ "$source" == git ]]; then
+      raw="${url/github.com/raw.githubusercontent.com}/${branch:-main}/metadata.json"
+      curl -fsSL --max-time 20 "$raw" 2>/dev/null | jq -e --arg v "$shell_version" '."shell-version" | index($v)' >/dev/null ||
+        fail "$uuid (git ${branch:-main}): metadata.json does not list GNOME $shell_version"
+    elif [[ -f "$local_meta" ]]; then
       jq -e --arg v "$shell_version" '."shell-version" | index($v)' "$local_meta" >/dev/null ||
         fail "$uuid (in this repo): metadata.json does not list GNOME $shell_version"
-    elif [[ "$(http_code "https://extensions.gnome.org/extension-info/?uuid=$uuid&shell_version=$shell_version")" != 200 ]]; then
-      fail "$uuid: not on extensions.gnome.org for GNOME $shell_version"
+    elif ! curl -fsSL --max-time 20 "https://extensions.gnome.org/extension-info/?uuid=$uuid&shell_version=$shell_version" 2>/dev/null |
+         python3 -I -c 'import json,sys; sys.exit(sys.argv[1] not in json.loads(sys.stdin.read(), strict=False).get("shell_version_map", {}))' "$shell_version"; then
+      fail "$uuid: no release on extensions.gnome.org supports GNOME $shell_version"
     fi
   done
-  passed "${#uuids[@]} checked"
+  passed "${#entries[@]} checked"
 fi
 
 section "pip / npm: packages exist"

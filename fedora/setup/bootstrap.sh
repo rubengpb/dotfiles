@@ -45,7 +45,15 @@ if [[ "$EUID" -eq 0 ]]; then
   exit 1
 fi
 
-if [[ "$DRY_RUN" != 1 ]]; then
+# Ask for sudo only when a step that will run uses it (e.g. not for "gnome").
+needs_sudo=0
+for f in "$steps_dir"/*.sh; do
+  name="$(step_name "$f")"
+  if ((${#wanted[@]})) && [[ " ${wanted[*]} " != *" $name "* ]]; then continue; fi
+  if grep -qw sudo "$f"; then needs_sudo=1; break; fi
+done
+
+if [[ "$DRY_RUN" != 1 && "$needs_sudo" == 1 ]]; then
   log "sudo password (asked once, kept valid until bootstrap ends)"
   sudo -v || exit 1
   # sudo forgets the password 5 minutes after its last use: refresh it every

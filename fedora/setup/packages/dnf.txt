@@ -33,6 +33,7 @@ pass
 
 # --- build
 make
+gettext               # msgfmt: builds GNOME extensions from git (Forge)
 gcc
 gcc-c++
 
