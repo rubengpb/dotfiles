@@ -369,6 +369,7 @@ require("lazy").setup({
 				{ "<leader>s", group = "[S]earch" },
 				{ "<leader>t", group = "[T]oggle" },
 				{ "<leader>h", group = "Git [H]unk", mode = { "n", "v" } },
+				{ "<leader>r", group = "[R]EPL", mode = { "n", "v" } },
 			},
 		},
 	},
@@ -688,11 +689,8 @@ require("lazy").setup({
 				},
 			})
 
-			-- LSP servers and clients are able to communicate to each other what features they support.
-			--  By default, Neovim doesn't support everything that is in the LSP specification.
-			--  When you add blink.cmp, luasnip, etc. Neovim now has *more* capabilities.
-			--  So, we create new capabilities with blink.cmp, and then broadcast that to the servers.
-			local capabilities = require("blink.cmp").get_lsp_capabilities()
+			-- blink.cmp broadcasts its completion capabilities to every server on its own
+			-- (vim.lsp.config("*") in blink's plugin/), so nothing to merge here.
 
 			-- Enable the following language servers
 			--  Feel free to add/remove any LSPs that you want here. They will automatically be installed.
@@ -755,19 +753,28 @@ require("lazy").setup({
 			-- ltex is a heavy JVM (~1 GB) and en-US only: start it on LaTeX, not on text/markdown
 			vim.lsp.config("ltex_plus", { filetypes = { "tex" } })
 
+			-- elixir-ls runs `elixir` through asdf, which has no global version on purpose
+			-- (each project pins it in .tool-versions): outside a Mix project it can only
+			-- crash, so attach only when a mix.exs is found (umbrella root if there is one).
+			vim.lsp.config("elixirls", {
+				root_dir = function(bufnr, on_dir)
+					local fname = vim.api.nvim_buf_get_name(bufnr)
+					local matches = vim.fs.find({ "mix.exs" }, { upward = true, limit = 2, path = fname })
+					if #matches > 0 then
+						on_dir(vim.fs.dirname(matches[#matches]))
+					end
+				end,
+			})
+
+			-- Our overrides merge on top of nvim-lspconfig's defaults (lsp/<name>.lua)
+			for name, config in pairs(servers) do
+				vim.lsp.config(name, config)
+			end
+
+			-- mason-lspconfig v2 enables every installed server that has a config.
+			-- stylua is installed as a formatter (conform), not as a language server.
 			require("mason-lspconfig").setup({
-				ensure_installed = {}, -- explicitly set to an empty table (Kickstart populates installs via mason-tool-installer)
-				automatic_installation = false,
-				handlers = {
-					function(server_name)
-						local server = servers[server_name] or {}
-						-- This handles overriding only values explicitly passed
-						-- by the server configuration above. Useful when disabling
-						-- certain features of an LSP (for example, turning off formatting for ts_ls)
-						server.capabilities = vim.tbl_deep_extend("force", {}, capabilities, server.capabilities or {})
-						require("lspconfig")[server_name].setup(server)
-					end,
-				},
+				automatic_enable = { exclude = { "stylua" } },
 			})
 		end,
 	},
@@ -1007,6 +1014,8 @@ require("lazy").setup({
 				--  If you are experiencing weird indenting issues, add the language to
 				--  the list of additional_vim_regex_highlighting and disabled languages for indent.
 				additional_vim_regex_highlighting = { "ruby" },
+				-- VimTeX does LaTeX highlighting itself (math, environments, conceal)
+				disable = { "latex" },
 			},
 			indent = { enable = true, disable = { "ruby" } },
 		},
@@ -1069,6 +1078,8 @@ require("lazy").setup({
 	-- In normal mode type `<space>sh` then write `lazy.nvim-plugin`
 	-- you can continue same window with `<space>sr` which resumes last telescope search
 }, {
+	-- No plugin here needs luarocks; skip the hererocks setup and its health errors
+	rocks = { enabled = false },
 	ui = {
 		-- If you are using a Nerd Font: set icons to an empty table which will use the
 		-- default lazy.nvim defined Nerd Font icons, otherwise define a unicode icons table
