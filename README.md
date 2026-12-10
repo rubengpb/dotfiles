@@ -16,7 +16,7 @@ dotfiles/
 │   ├── alacritty/        terminal
 │   ├── fontconfig/       emoji fallback for the terminal font
 │   ├── herdr/            terminal workspace manager for AI agents
-│   ├── nvim/             Neovim (based on kickstart.nvim)
+│   ├── nvim/             Neovim: lua/config, lua/plugins, one file per language in lua/langs
 │   ├── nvimexample/      sandbox Neovim config (run it with `nvimx`)
 │   ├── ruff/             Python linter
 │   ├── tmux/             tmux + TPM (TPM's code is kept in this repo)
@@ -39,7 +39,7 @@ dotfiles/
 │
 │   not linked into ~ (.stow-local-ignore):
 ├── setup/                installs and configures a machine (section 2)
-├── scripts/              standalone helpers: claude-tui.sh, zen-link.sh
+├── scripts/              standalone helpers: claude-tui.sh, zen-link.sh, nvim-check.sh
 ├── zen/                  Zen Browser profile config (see zen/README.md)
 └── README.md
 ```
@@ -149,8 +149,10 @@ Some steps need an earlier one to have run at least once:
 | add a tool | add a line to the right `setup/packages/*.txt`, then `setup/check.sh` |
 | check the lists and URLs before committing | `setup/check.sh` (installs nothing) |
 | check nothing is missing from the lists | `setup/drift.sh` |
+| add a language to Neovim | a file in `.config/nvim/lua/langs/` (fields in its `init.lua`) and a case in `scripts/nvim-check.lua` |
+| check every Neovim language works (LSP, highlighting, format) | `scripts/nvim-check.sh` (or `scripts/nvim-check.sh rust go`) |
 | keep GNOME settings I changed | `setup/gnome/save.sh`, then review `git diff setup/gnome` |
 
 # References
 
-Code configuration in develop from `https://github.com/nvim-lua/kickstart.nvim`
+Neovim config started from `https://github.com/nvim-lua/kickstart.nvim`
