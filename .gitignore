@@ -1,5 +1,5 @@
-.config/herdr/*
-!.config/herdr/config.toml
+common/home/.config/herdr/*
+!common/home/.config/herdr/config.toml
 
 # Safety net: browser profile data and local secrets never belong in dotfiles.
 *.sqlite
@@ -14,11 +14,14 @@ sessionstore*
 .env.*
 
 # Apps write their own data next to these stowed files: only ours are tracked.
-.claude/*
-!.claude/keybindings.json
-!.claude/statusline.sh
-!.claude/tui.json
-.local/share/gnome-shell/*
-!.local/share/gnome-shell/extensions/
-.local/share/gnome-shell/extensions/*
-!.local/share/gnome-shell/extensions/notification-keys@rgpb/
+common/home/.claude/*
+!common/home/.claude/keybindings.json
+!common/home/.claude/statusline.sh
+!common/home/.claude/tui.json
+mac/home/.claude/*
+!mac/home/.claude/statusline.sh
+!mac/home/.claude/tui.json
+fedora/home/.local/share/gnome-shell/*
+!fedora/home/.local/share/gnome-shell/extensions/
+fedora/home/.local/share/gnome-shell/extensions/*
+!fedora/home/.local/share/gnome-shell/extensions/notification-keys@rgpb/
