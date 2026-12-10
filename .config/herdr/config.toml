@@ -1,1 +1,16 @@
 onboarding = false
+
+[keys]
+# Same prefix as the herdr default (tmux uses C-Space, so no clash)
+prefix = "ctrl+b"
+
+# tmux-style bindings
+new_tab = "prefix+c"
+split_vertical = "prefix+%"      # side by side, like tmux %
+split_horizontal = 'prefix+"'    # stacked, like tmux "
+detach = "prefix+d"
+goto = "prefix+f"                # fuzzy picker over every agent/terminal (like the tmux sessionizer on f)
+focus_pane_left = "prefix+h"
+focus_pane_down = "prefix+j"
+focus_pane_up = "prefix+k"
+focus_pane_right = "prefix+l"
