@@ -1,4 +1,4 @@
-# GNOME: extensions and settings (setup/gnome/*.dconf)
+# GNOME: extensions and settings (fedora/setup/gnome/*.dconf)
 
 if ! have gnome-shell; then warn "not a GNOME session, skipping"; exit 0; fi
 
@@ -51,7 +51,7 @@ for entry in "${GNOME_DUMPS[@]}"; do
   read -r path name <<<"$entry"
   file="$SETUP/gnome/$name.dconf"
   if [[ ! -f "$file" ]]; then
-    warn "$path is not saved yet: run setup/gnome/save.sh on the machine whose settings you want"
+    warn "$path is not saved yet: run fedora/setup/gnome/save.sh on the machine whose settings you want"
     continue
   fi
   if [[ "$(dconf dump "$path")" == "$(cat "$file")" ]]; then

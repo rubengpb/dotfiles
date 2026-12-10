@@ -1,7 +1,7 @@
 # Helpers shared by bootstrap.sh, drift.sh and every step. Sourced, never run.
 
-DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SETUP="$DOTFILES/setup"
+DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+SETUP="$DOTFILES/fedora/setup"
 STATE="$HOME/.local/state/dotfiles-setup"
 DRY_RUN="${DRY_RUN:-0}"
 EXTRAS="${EXTRAS:-0}"
@@ -77,9 +77,9 @@ as_owner() {
 
 # Installers that "add themselves to your shell" write through the ~/.zshrc
 # symlink into this repo. Take a snapshot before them, check it after.
-zshrc_snapshot() { sha1sum "$DOTFILES/.zshrc" 2>/dev/null; }
+zshrc_snapshot() { sha1sum "$DOTFILES/common/home/.zshrc" 2>/dev/null; }
 check_zshrc_untouched() {
   if [[ "$(zshrc_snapshot)" != "$1" ]]; then
-    warn "an installer modified .zshrc (in the repo): review 'git diff .zshrc'"
+    warn "an installer modified .zshrc (in the repo): review 'git diff common/home/.zshrc'"
   fi
 }

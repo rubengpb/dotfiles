@@ -1,0 +1,127 @@
+#!/usr/bin/env bash
+# Link the dotfiles of one system into $HOME. Safe to re-run: it also picks up
+# files added to or removed from the repo since the last run.
+#
+#   ./install                  detect the system (fedora, arch, mac)
+#   ./install <profile>        fedora | arch | mac | server
+#   ./install <profile> -n     dry run: show what would change
+#   ./install <profile> -u     unlink everything this profile linked
+#
+# A profile links common/home + <profile>/home. server/home goes alone: it is
+# meant for machines where only bash, zsh, tmux and vim are wanted.
+# NixOS does not use this script: home-manager links common/home (nixos/).
+# Without stow (a bare server) a minimal linker does the same for one file at a time.
+# Bash 3.2 compatible (macOS).
+set -euo pipefail
+
+repo="$(cd "$(dirname "$0")" && pwd)"
+mode=link
+
+die() { printf 'install: %s\n' "$*" >&2; exit 1; }
+
+detect() {
+  if [[ "$(uname -s)" == Darwin ]]; then echo mac; return; fi
+  local id=""
+  [[ -r /etc/os-release ]] && id="$(. /etc/os-release && echo "${ID:-}")"
+  case "$id" in
+    fedora|arch|nixos) echo "$id" ;;
+    *) die "unknown system '$id': pass the profile (fedora, arch, mac, server)" ;;
+  esac
+}
+
+profile=""
+for arg in "$@"; do
+  case "$arg" in
+    -n|--dry-run) mode=dry ;;
+    -u|--unlink) mode=unlink ;;
+    -h|--help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -*) die "unknown option $arg" ;;
+    *) profile="$arg" ;;
+  esac
+done
+[[ -n "$profile" ]] || profile="$(detect)"
+[[ "$profile" == nixos ]] && die "NixOS links its dotfiles with home-manager: see nixos/README.md"
+[[ -d "$repo/$profile/home" ]] || die "no profile '$profile' (expected $profile/home in the repo)"
+
+packages=("$profile")
+[[ "$profile" == server ]] || packages=(common "$profile")
+
+# Apps write their own data next to the files we keep in these folders. If a
+# folder does not exist yet, stow links it whole to the repo and that data
+# lands inside the repo. Created first, they stay real folders.
+real_dirs=(.config .local/bin .local/share .claude .local/share/gnome-shell/extensions)
+
+if [[ "$mode" == link ]]; then
+  for d in "${real_dirs[@]}"; do
+    target="$HOME/$d"
+    if [[ -L "$target" ]]; then
+      die "~/$d is a link ($(readlink "$target")), it must be a real folder: move its contents out, delete the link, re-run"
+    fi
+    # Only the folders some package of this profile uses
+    for p in "${packages[@]}"; do
+      if [[ -d "$repo/$p/home/$d" ]]; then mkdir -p "$target"; break; fi
+    done
+  done
+fi
+
+# --- without stow: link file by file -------------------------------------
+manual() {  # manual <package>
+  local pkg="$repo/$1/home" f rel target files
+  files="$(cd "$pkg" && find . \( -type f -o -type l \) | sort)" || die "cannot list $1/home (find missing?)"
+  while IFS= read -r f; do
+    [[ -n "$f" ]] || continue
+    f="$pkg/${f#./}"
+    rel="${f#"$pkg"/}"
+    target="$HOME/$rel"
+    case "$mode" in
+      unlink)
+        if [[ -L "$target" && "$(readlink "$target")" == "$f" ]]; then rm "$target"; echo "UNLINK: $rel"; fi ;;
+      *)
+        if [[ -L "$target" && "$(readlink "$target")" == "$f" ]]; then continue; fi
+        if [[ -e "$target" || -L "$target" ]]; then
+          echo "CONFLICT: ~/$rel exists and is not a link to the repo" >&2; conflicts=1; continue
+        fi
+        echo "LINK: $rel"
+        [[ "$mode" == dry ]] || { mkdir -p "$(dirname "$target")"; ln -s "$f" "$target"; }
+        ;;
+    esac
+  done <<<"$files"
+}
+
+conflicts=0
+if command -v stow >/dev/null 2>&1; then
+  for p in "${packages[@]}"; do
+    case "$mode" in
+      unlink) stow -v -D -d "$repo/$p" -t "$HOME" home 2>&1 | grep -v '^WARNING' || true ;;
+      dry)    stow -n -v -R -d "$repo/$p" -t "$HOME" home 2>&1 | grep -v '^WARNING' || true ;;
+      link)
+        # Dry run first: stow aborts on conflicts (a real file where a link should
+        # go) and you decide what to keep.
+        if out="$(stow -n -R -d "$repo/$p" -t "$HOME" home 2>&1)"; then
+          stow -R -d "$repo/$p" -t "$HOME" home
+        else
+          printf '%s\n' "$out" | grep -iE 'conflict|existing target|cannot' >&2 || printf '%s\n' "$out" >&2
+          conflicts=1
+        fi
+        ;;
+    esac
+  done
+else
+  echo "stow not found: linking file by file"
+  if [[ "$mode" == link ]]; then
+    # Check every package first, so a conflict leaves $HOME untouched (as stow does)
+    mode=dry; for p in "${packages[@]}"; do manual "$p" >/dev/null; done; mode=link
+    [[ "$conflicts" == 1 ]] || for p in "${packages[@]}"; do manual "$p"; done
+  else
+    for p in "${packages[@]}"; do manual "$p"; done
+  fi
+fi
+
+if [[ "$conflicts" == 1 ]]; then
+  die "files in \$HOME are in the way (above): move or delete them, then re-run ./install $profile"
+fi
+case "$mode" in
+  link) echo "linked: ${packages[*]}" ;;
+  dry) echo "dry run: nothing changed" ;;
+  unlink) echo "unlinked: ${packages[*]}" ;;
+esac

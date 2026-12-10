@@ -21,8 +21,9 @@ passed() { if ((errors == section_errors)); then ok "$1"; fi; }
 http_code() { curl -fsSL -o /dev/null -w '%{http_code}' --max-time 20 "$1" 2>/dev/null || true; }
 
 section "scripts: syntax"
-for f in "$SETUP"/*.sh "$SETUP"/steps/*.sh "$SETUP"/gnome/*.sh "$DOTFILES"/scripts/*.sh \
-  "$DOTFILES"/.claude/statusline.sh "$DOTFILES"/.local/bin/tmux-sessionizer "$DOTFILES"/wallpapers/*.sh; do
+for f in "$SETUP"/*.sh "$SETUP"/steps/*.sh "$SETUP"/gnome/*.sh "$DOTFILES"/common/scripts/*.sh \
+  "$DOTFILES"/common/home/.claude/statusline.sh "$DOTFILES"/common/home/.local/bin/tmux-sessionizer \
+  "$DOTFILES"/install "$DOTFILES"/wallpapers/*.sh; do
   bash -n "$f" 2>/dev/null || fail "syntax error in ${f#"$DOTFILES"/}"
 done
 passed "syntax"
@@ -43,7 +44,7 @@ for p in "${wanted[@]}"; do
   # Renamed packages keep the old name as a "provides" (nodejs -> nodejs22).
   [[ -n "$(dnfq --qf '%{name}\n' --whatprovides "$p")" ]] && continue
   if rpm -q "$p" >/dev/null 2>&1; then
-    fail "dnf: $p is installed here but no configured repo has it (repo missing? setup/bootstrap.sh repos)"
+    fail "dnf: $p is installed here but no configured repo has it (repo missing? fedora/setup/bootstrap.sh repos)"
   else
     fail "dnf: $p not found (typo?)"
   fi
@@ -70,7 +71,7 @@ if have gnome-shell; then
   section "GNOME extensions: available for GNOME $shell_version"
   mapfile -t uuids < <(read_list gnome-extensions)
   for uuid in "${uuids[@]}"; do
-    local_meta="$DOTFILES/.local/share/gnome-shell/extensions/$uuid/metadata.json"
+    local_meta="$DOTFILES/fedora/home/.local/share/gnome-shell/extensions/$uuid/metadata.json"
     if [[ -f "$local_meta" ]]; then
       jq -e --arg v "$shell_version" '."shell-version" | index($v)' "$local_meta" >/dev/null ||
         fail "$uuid (in this repo): metadata.json does not list GNOME $shell_version"

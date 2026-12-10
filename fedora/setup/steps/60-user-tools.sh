@@ -38,8 +38,8 @@ fi
 check_zshrc_untouched "$zshrc_before"
 
 # Config that lives outside stow's reach.
-if have claude; then run "$DOTFILES/scripts/claude-tui.sh"; fi
-if have zen; then run "$DOTFILES/scripts/zen-link.sh" || warn "zen-link failed: open Zen once, close it, re-run this step"; fi
+if have claude; then run "$DOTFILES/common/scripts/claude-tui.sh"; fi
+if have zen; then run "$DOTFILES/common/scripts/zen-link.sh" || warn "zen-link failed: open Zen once, close it, re-run this step"; fi
 
 mapfile -t wanted < <(packages pip)
 missing=()

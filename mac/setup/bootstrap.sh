@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
 # Fresh Mac (Homebrew already installed): packages, dotfiles, macOS settings. Safe to re-run.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+repo="$(cd "$(dirname "$0")/../.." && pwd)"
 
-brew bundle --file=Brewfile
+brew bundle --file="$repo/mac/setup/Brewfile"
 
-# Real dirs first, so stow links our subfolders instead of the whole ~/.config, ~/.local or ~/.claude
-mkdir -p ~/.config ~/.local/bin ~/.claude
-stow .
-./setup/claude-tui.sh
+# common/home + mac/home into ~ (creates ~/.config, ~/.local/bin, ~/.claude as real folders first)
+"$repo/install" mac
+"$repo/common/scripts/claude-tui.sh"
 
-./setup/macos.sh
-./setup/wallpaper.sh
+"$repo/mac/setup/macos.sh"
+"$repo/mac/setup/wallpaper.sh"

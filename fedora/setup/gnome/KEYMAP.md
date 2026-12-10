@@ -87,14 +87,14 @@ Known clash, left as is: `Super+o` is also rotation lock (the workspace wins).
 
 ## Where they live
 
-| Shortcuts | File in `setup/gnome/` |
+| Shortcuts | File in `fedora/setup/gnome/` |
 |---|---|
 | windows, workspaces, switchers | `desktop.dconf` (`[wm/keybindings]`) |
 | screenshot, app grid, notifications | `shell-keybindings.dconf` |
 | launchers (`custom-keybindings`), session, Settings, home | `settings-daemon.dconf` |
 | Tactile, Switcher, space-bar; top bar hidden | `extensions.dconf` |
 
-Change them live with `gsettings`, then run `setup/gnome/save.sh`. GNOME grabs a
+Change them live with `gsettings`, then run `fedora/setup/gnome/save.sh`. GNOME grabs a
 key when its binding is set: if another binding still holds that key, the grab
 fails and is never retried. Free the key first, or set the binding again once
 it is free.

@@ -45,7 +45,7 @@ known="$(EXTRAS=1 packages dnf | while read -r p; do echo "$p"; rpm -q --whatpro
 not_in "$user_pkgs" "$known" | report "dnf: installed by you, not in packages/dnf*.txt"
 
 missing="$(packages dnf | while read -r p; do rpm -q --whatprovides "$p" >/dev/null 2>&1 || echo "$p"; done)"
-report "dnf: in packages/dnf.txt but not installed here (setup/bootstrap.sh dnf)" <<<"$missing"
+report "dnf: in packages/dnf.txt but not installed here (fedora/setup/bootstrap.sh dnf)" <<<"$missing"
 
 # --- flatpak ------------------------------------------------------------------
 apps="$(flatpak list --app --columns=application 2>/dev/null | sort -u)"
@@ -70,7 +70,7 @@ if have gnome-shell; then
     read -r path name <<<"$entry"
     [[ "$(dconf dump "$path")" == "$(cat "$SETUP/gnome/$name.dconf" 2>/dev/null)" ]] || changed+="$path"$'\n'
   done
-  report "GNOME settings changed since the last setup/gnome/save.sh" <<<"${changed%$'\n'}"
+  report "GNOME settings changed since the last fedora/setup/gnome/save.sh" <<<"${changed%$'\n'}"
 fi
 
 if ((drift)); then exit 1; fi

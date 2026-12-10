@@ -9,13 +9,13 @@ else
   run sudo usermod -s "$zsh_path" "$USER"
 fi
 
-tpm="$DOTFILES/.config/tmux/plugins/tpm"
+tpm="$DOTFILES/common/home/.config/tmux/plugins/tpm"
 if [[ -x "$tpm/bin/install_plugins" ]]; then
   # Only installs plugins that are missing.
   run_sh "'$tpm/bin/install_plugins' >/dev/null"
   ok "tmux plugins"
 else
-  warn "tpm submodule missing (run the dotfiles step first)"
+  warn "tpm missing in the repo (common/home/.config/tmux/plugins/tpm)"
 fi
 
 fonts="$HOME/.local/share/fonts"

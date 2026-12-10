@@ -2,7 +2,7 @@
 # Sets up this Fedora machine from the dotfiles. Safe to re-run: every step
 # checks what is already there and only does what is missing.
 #
-#   setup/bootstrap.sh [options] [step...]
+#   fedora/setup/bootstrap.sh [options] [step...]
 #
 #   (no step)    run every step in order
 #   step...      run only those steps, e.g. "dnf gnome" (see --list)
@@ -41,7 +41,7 @@ done
 
 # Run as root, stow, fonts and every per-user tool would land in /root.
 if [[ "$EUID" -eq 0 ]]; then
-  echo "run setup/bootstrap.sh as your user, not with sudo: it asks for sudo itself, only where needed" >&2
+  echo "run fedora/setup/bootstrap.sh as your user, not with sudo: it asks for sudo itself, only where needed" >&2
   exit 1
 fi
 
@@ -67,7 +67,7 @@ done
 
 echo
 if ((${#failed[@]})); then
-  rerun="setup/bootstrap.sh"
+  rerun="fedora/setup/bootstrap.sh"
   if [[ "$EXTRAS" == 1 ]]; then rerun+=" --extras"; fi
   warn "failed steps: ${failed[*]} (re-run with: $rerun ${failed[*]})"
   exit 1
