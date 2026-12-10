@@ -140,6 +140,8 @@ local function finish(ok, detail)
   for _, client in ipairs(vim.lsp.get_clients()) do
     client:stop(true)
   end
+  -- os.exit skips nvim's own cleanup of its temp dir, which holds the project
+  vim.fn.delete(vim.fs.dirname(vim.fn.tempname()), "rf")
   os.exit(ok and 0 or 1)
 end
 
