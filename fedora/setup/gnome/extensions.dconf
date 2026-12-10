@@ -1,3 +1,57 @@
+[clipboard-indicator]
+clear-history=@as []
+next-entry=@as []
+prev-entry=@as []
+private-mode-binding=@as []
+toggle-menu=['<Super><Shift>v']
+
+[forge]
+focus-border-size=uint32 1
+window-gap-hidden-on-single=true
+window-gap-size=uint32 0
+
+[forge/keybindings]
+con-split-horizontal=@as []
+con-split-layout-toggle=['<Super>e']
+con-split-vertical=@as []
+con-stacked-layout-toggle=@as []
+con-tabbed-layout-toggle=['<Super>w']
+con-tabbed-showtab-decoration-toggle=@as []
+focus-border-toggle=@as []
+prefs-open=@as []
+prefs-tiling-toggle=@as []
+window-focus-down=['<Super>j']
+window-focus-left=['<Super>h']
+window-focus-right=['<Super>l']
+window-focus-up=['<Super>k']
+window-gap-size-decrease=@as []
+window-gap-size-increase=@as []
+window-move-down=['<Shift><Super>j']
+window-move-left=['<Shift><Super>h']
+window-move-right=['<Shift><Super>l']
+window-move-up=['<Shift><Super>k']
+window-resize-bottom-decrease=@as []
+window-resize-bottom-increase=@as []
+window-resize-left-decrease=@as []
+window-resize-left-increase=@as []
+window-resize-right-decrease=@as []
+window-resize-right-increase=@as []
+window-resize-top-decrease=@as []
+window-resize-top-increase=@as []
+window-snap-center=@as []
+window-snap-one-third-left=@as []
+window-snap-one-third-right=@as []
+window-snap-two-third-left=@as []
+window-snap-two-third-right=@as []
+window-swap-down=@as []
+window-swap-last-active=@as []
+window-swap-left=@as []
+window-swap-right=@as []
+window-swap-up=@as []
+window-toggle-always-float=@as []
+window-toggle-float=['<Shift><Super>space']
+workspace-active-tile-toggle=@as []
+
 [just-perfection]
 accessibility-menu=true
 animation=0
@@ -29,22 +83,25 @@ workspaces-in-app-grid=true
 application-styles='.space-bar {\n  -natural-hpadding: 12px;\n}\n\n.space-bar-workspace-label.active {\n  margin: 0 4px;\n  background-color: rgba(255,255,255,0.3);\n  color: rgba(255,255,255,1);\n  border-color: rgba(0,0,0,0);\n  font-weight: 700;\n  border-radius: 4px;\n  border-width: 0px;\n  padding: 3px 8px;\n}\n\n.space-bar-workspace-label.inactive {\n  margin: 0 4px;\n  background-color: rgba(0,0,0,0);\n  color: rgba(255,255,255,1);\n  border-color: rgba(0,0,0,0);\n  font-weight: 700;\n  border-radius: 4px;\n  border-width: 0px;\n  padding: 3px 8px;\n}\n\n.space-bar-workspace-label.inactive.empty {\n  margin: 0 4px;\n  background-color: rgba(0,0,0,0);\n  color: rgba(255,255,255,0.5);\n  border-color: rgba(0,0,0,0);\n  font-weight: 700;\n  border-radius: 4px;\n  border-width: 0px;\n  padding: 3px 8px;\n}'
 
 [space-bar/shortcuts]
+activate-1-key=@as []
+activate-10-key=@as []
+activate-2-key=@as []
+activate-3-key=@as []
+activate-4-key=@as []
+activate-5-key=@as []
+activate-6-key=@as []
+activate-7-key=@as []
+activate-8-key=@as []
+activate-9-key=@as []
+activate-previous-key=['<Super>Tab']
 open-menu=@as []
 
 [space-bar/state]
 version=40
 
 [switcher]
-show-launcher=@as []
-show-switcher=['<Super>j']
-
-[tactile]
-col-0=1
-col-1=1
-col-2=1
-col-3=1
-show-settings=@as []
-tile-0-0=['q']
+show-launcher=['<Super>space']
+show-switcher=['<Super>y']
 
 [tophat]
 cpu-show-cores=true

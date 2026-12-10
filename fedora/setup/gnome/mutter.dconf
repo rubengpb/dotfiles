@@ -1,2 +1,5 @@
 [/]
 dynamic-workspaces=false
+
+[keybindings]
+switch-monitor=['<Super><Shift>d', 'XF86Display']

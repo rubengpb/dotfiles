@@ -1,0 +1,6 @@
+{
+  "uuid": "session-mode@rgpb",
+  "name": "Session Mode",
+  "description": "Super+Shift+E opens a session mode like i3's: q shuts down, w restarts, e logs out, l locks, Esc cancels.",
+  "shell-version": ["50", "51"]
+}

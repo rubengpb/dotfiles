@@ -25,3 +25,4 @@ fedora/home/.local/share/gnome-shell/*
 !fedora/home/.local/share/gnome-shell/extensions/
 fedora/home/.local/share/gnome-shell/extensions/*
 !fedora/home/.local/share/gnome-shell/extensions/notification-keys@rgpb/
+!fedora/home/.local/share/gnome-shell/extensions/session-mode@rgpb/
