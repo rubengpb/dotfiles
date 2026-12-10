@@ -107,6 +107,7 @@ td code,.mono{font-family:"Red Hat Mono",monospace;white-space:nowrap}
       <div class="seg" id="layers" role="group" aria-label="Layer">
         <button id="l0" aria-pressed="true">Mod</button>
         <button id="l1" aria-pressed="false">Mod + Shift</button>
+        <button id="l2" aria-pressed="false">Mod + Ctrl</button>
       </div>
       <div class="seg" id="modes" role="group" aria-label="Mode">
         <button id="m-learn" aria-pressed="true">Explore</button>
@@ -123,7 +124,7 @@ td code,.mono{font-family:"Red Hat Mono",monospace;white-space:nowrap}
 <div class="wrap cols">
   <div class="card" id="practice">
     <h2>Practice</h2>
-    <p class="muted" style="margin:0">Type the key that does this, holding Shift when it needs Shift. Mod counts as held, since the system would catch it.</p>
+    <p class="muted" style="margin:0">Type the key that does this, holding Shift or Ctrl when it needs them. Mod counts as held, since the system would catch it.</p>
     <div class="chips" id="pgroups"></div>
     <div class="prompt" id="prompt"></div>
     <div class="feedback" id="fb" aria-live="polite"></div>
@@ -157,7 +158,8 @@ td code,.mono{font-family:"Red Hat Mono",monospace;white-space:nowrap}
 <script>
 {
 const DATA = __KEYMAP_JSON__;
-const GROUPS = {win:"--win",ws:"--ws",app:"--app",sys:"--sys",ses:"--ses"};
+const GROUPS = {win:"--win",ws:"--ws",app:"--app",sys:"--sys",ses:"--ses",hw:"--mute"};
+const LAYERS = ["","Shift","Ctrl"];
 const ROWS = [
   [["esc","Esc"],["gap","",13.4]],
   [["º"],["1"],["2"],["3"],["4"],["5"],["6"],["7"],["8"],["9"],["0"],["'"],["¡"],["bksp","⌫",2]],
@@ -166,25 +168,25 @@ const ROWS = [
   [["lshift","Shift",1.25],["<"],["z"],["x"],["c"],["v"],["b"],["n"],["m"],[","],["."],["-"],["rshift","Shift",2.75]],
   [["lctrl","Ctrl",1.25],["super","Super",1.25],["alt","Alt",1.25],["space","Space",6.25],["altgr","AltGr",1.25],["super2","Super",1.25],["menu","Menu",1.25],["rctrl","Ctrl",1.25]]
 ];
-const CODE = {Backquote:"º",Minus:"'",Equal:"¡",BracketLeft:"`",BracketRight:"+",Semicolon:"ñ",Quote:"´",Backslash:"ç",IntlBackslash:"<",Comma:",",Period:".",Slash:"-",Space:"space",Tab:"tab",Escape:"esc"};
-const TOKEN = {space:"Space",tab:"Tab",esc:"Esc"};
+const CODE = {Backquote:"º",Minus:"'",Equal:"¡",BracketLeft:"`",BracketRight:"+",Semicolon:"ñ",Quote:"´",Backslash:"ç",IntlBackslash:"<",Comma:",",Period:".",Slash:"-",Space:"space",Tab:"tab",Escape:"esc",Enter:"enter",NumpadEnter:"enter"};
+const TOKEN = {space:"Space",tab:"Tab",esc:"Esc",enter:"Enter"};
 const store = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const orig = DATA.bindings.map(b=>b.keys);
-const saved = store.get("keymap-draft-v1",null);
+const saved = store.get("keymap-draft-v2",null);
 if (Array.isArray(saved) && saved.length===orig.length) saved.forEach((k,i)=>{DATA.bindings[i].keys=k});
-const S = {sys:store.get("keymap-sys","gnome"),shift:false,mode:"learn",sel:null,groups:store.get("keymap-groups",["win","ws"]),q:null,right:0,total:0,streak:0,best:store.get("keymap-best",0)};
+const S = {sys:store.get("keymap-sys","gnome"),shift:"",mode:"learn",sel:null,groups:store.get("keymap-groups",["win","ws"]),q:null,right:0,total:0,streak:0,best:store.get("keymap-best",0)};
 if (!DATA.systems.some(s=>s.id===S.sys)) S.sys="gnome";
 const $ = id => document.getElementById(id);
 const sysObj = () => DATA.systems.find(s=>s.id===S.sys);
 const avail = (b,sid=S.sys) => !b.on || b.on[sid]!==false;
 const note = (b,sid=S.sys) => b.on && typeof b.on[sid]==="string" ? b.on[sid] : "";
 const shown = k => k.replace(/^Mod/,sysObj().mod);
-function parse(keys){ const p=keys.split("+"); const key=p.pop(); return {mod:p.includes("Mod"),shift:p.includes("Shift"),other:p.some(x=>x!=="Mod"&&x!=="Shift"),key:key.length===1?key.toLowerCase():key}; }
+function parse(keys){ const p=keys.split("+"); const key=p.pop(); const layer=p.filter(x=>x!=="Mod").join("+"); return {mod:p.includes("Mod"),layer,board:p.includes("Mod")&&LAYERS.includes(layer),key:key.length===1?key.toLowerCase():key}; }
 function idOf(tok){ return Object.keys(TOKEN).find(k=>TOKEN[k]===tok) || tok; }
-function combo(id,shift){ return "Mod+"+(shift?"Shift+":"")+(TOKEN[id]||id); }
-function on(id,shift){ return DATA.bindings.filter(b=>{const p=parse(b.keys);return p.mod&&!p.other&&p.shift===shift&&idOf(p.key)===id}); }
-function typingClash(id,shift){ const t=DATA.typing&&DATA.typing[S.sys]; return !shift && t && t[id] && on(id,false).some(b=>avail(b)) ? t[id] : ""; }
+function combo(id,layer){ return "Mod+"+(layer?layer+"+":"")+(TOKEN[id]||id); }
+function on(id,layer){ return DATA.bindings.filter(b=>{const p=parse(b.keys);return p.board&&p.layer===layer&&idOf(p.key)===id}); }
+function typingClash(id,layer){ const t=DATA.typing&&DATA.typing[S.sys]; return !layer && t && t[id] && on(id,"").some(b=>avail(b)) ? t[id] : ""; }
 
 function drawKeyboard(){
   const kb=$("kb"); const modKey = sysObj().mod==="Opt" ? "alt" : "super";
@@ -193,7 +195,7 @@ function drawKeyboard(){
     const bs = on(id,S.shift); const b = bs.find(x=>avail(x)) || bs[0];
     let cls="key"; let lab="";
     if(id===modKey) cls+=" mod";
-    if(id==="lshift"&&S.shift) cls+=" mod";
+    if((id==="lshift"&&S.shift==="Shift")||(id==="lctrl"&&S.shift==="Ctrl")) cls+=" mod";
     if(b){ cls+= avail(b) ? " g-"+b.group : " off"; lab=b.short||b.action; }
     if(bs.filter(x=>avail(x)).length>1 || typingClash(id,S.shift)) cls+=" clash";
     if(S.sel===id) cls+=" sel";
@@ -205,7 +207,7 @@ function drawKeyboard(){
 
 function drawDetail(){
   const d=$("detail"); const id=S.sel;
-  if(!id){ d.innerHTML = `<h2>${S.mode==="edit"?"Edit":"Explore"}</h2><p class="muted">${S.mode==="edit"?"Pick a key on the keyboard, then choose what it should do. Clashes get a yellow outline. Your draft stays in this browser until you copy it.":"Tap a key to see what it does on each system. Switch the layer to see the Shift versions."}</p>${changesHtml()}`; bindEdit(); return; }
+  if(!id){ d.innerHTML = `<h2>${S.mode==="edit"?"Edit":"Explore"}</h2><p class="muted">${S.mode==="edit"?"Pick a key on the keyboard, then choose what it should do. Clashes get a yellow outline. Your draft stays in this browser until you copy it.":"Tap a key to see what it does on each system. Switch the layer (or hold Shift or Ctrl) to see the other versions."}</p>${changesHtml()}`; bindEdit(); return; }
   const k=combo(id,S.shift); const bs=on(id,S.shift);
   const clash=typingClash(id,S.shift);
   let h=`<div class="k">${esc(shown(k))}</div>`;
@@ -217,7 +219,7 @@ function drawDetail(){
   if(bs.filter(x=>avail(x)).length>1) h+=`<p class="warn">Clash: ${bs.length} actions on this key.</p>`;
   if(clash) h+=`<p class="warn">On ${esc(sysObj().name)} this combination types ${esc(clash)}.</p>`;
   if(S.mode==="edit"){
-    h+=`<h3 style="margin-top:16px">Put here</h3><select id="assign"><option value="">Choose an action…</option>`+DATA.bindings.map((b,i)=>parse(b.keys).mod&&!parse(b.keys).other?`<option value="${i}">${esc(b.action)} (now ${esc(shown(b.keys))})</option>`:"").join("")+`</select><div class="edit-row">${bs.length?'<button class="btn" id="clear">Free this key</button>':""}</div>`;
+    h+=`<h3 style="margin-top:16px">Put here</h3><select id="assign"><option value="">Choose an action…</option>`+DATA.bindings.map((b,i)=>parse(b.keys).board?`<option value="${i}">${esc(b.action)} (now ${esc(shown(b.keys))})</option>`:"").join("")+`</select><div class="edit-row">${bs.length?'<button class="btn" id="clear">Free this key</button>':""}</div>`;
   }
   h+=changesHtml();
   d.innerHTML=h; bindEdit();
@@ -233,20 +235,20 @@ function bindEdit(){
   const r=$("reset"); if(r) r.onclick=()=>{ DATA.bindings.forEach((b,i)=>b.keys=orig[i]); save(); render(); };
   const cp=$("copy"); if(cp) cp.onclick=async()=>{ const out={...DATA,bindings:DATA.bindings.filter(b=>b.keys)}; try{ await navigator.clipboard.writeText(JSON.stringify(out,null,2)+"\n"); $("copied").textContent="Copied: paste it over keymap/keymap.json, then run keymap/build.py."; }catch(e){ $("copied").textContent="The browser refused the clipboard."; } };
 }
-function save(){ store.set("keymap-draft-v1",DATA.bindings.map(b=>b.keys)); }
+function save(){ store.set("keymap-draft-v2",DATA.bindings.map(b=>b.keys)); }
 
-function pool(){ return DATA.bindings.filter(b=>{const p=parse(b.keys);return b.keys&&p.mod&&!p.other&&avail(b)&&S.groups.includes(b.group)}); }
+function pool(){ return DATA.bindings.filter(b=>{const p=parse(b.keys);return b.keys&&p.board&&avail(b)&&S.groups.includes(b.group)}); }
 function nextQ(){ const p=pool(); if(!p.length){ S.q=null; $("prompt").textContent="Pick a group above."; return; } let q; do{ q=p[Math.floor(Math.random()*p.length)]; }while(p.length>1&&q===S.q); S.q=q; $("prompt").textContent=q.action[0].toUpperCase()+q.action.slice(1); }
 function flash(id,cls){ const el=document.querySelector(`.key[data-id="${CSS.escape(id)}"]`); if(!el) return; el.classList.remove("hit","miss"); void el.offsetWidth; el.classList.add(cls); }
 function answer(id,shift){
   if(!S.q) return; const want=parse(S.q.keys); const wid=idOf(want.key);
   S.total++;
-  if(wid===id && want.shift===shift){ S.right++; S.streak++; if(S.streak>S.best){S.best=S.streak;store.set("keymap-best",S.best);} $("fb").className="feedback ok"; $("fb").textContent="Right: "+shown(S.q.keys); flash(id,"hit"); nextQ(); }
-  else { S.streak=0; const got=on(id,shift).find(b=>avail(b)); $("fb").className="feedback no"; $("fb").textContent=`No: ${shown(combo(id,shift))} is ${got?got.action:"free"}. It is ${shown(S.q.keys)}.`; flash(id,"miss"); setLayer(want.shift); S.sel=wid; render(); }
+  if(wid===id && want.layer===shift){ S.right++; S.streak++; if(S.streak>S.best){S.best=S.streak;store.set("keymap-best",S.best);} $("fb").className="feedback ok"; $("fb").textContent="Right: "+shown(S.q.keys); flash(id,"hit"); nextQ(); }
+  else { S.streak=0; const got=on(id,shift).find(b=>avail(b)); $("fb").className="feedback no"; $("fb").textContent=`No: ${shown(combo(id,shift))} is ${got?got.action:"free"}. It is ${shown(S.q.keys)}.`; flash(id,"miss"); setLayer(want.layer); S.sel=wid; render(); }
   $("sc").textContent=S.right+"/"+S.total; $("st").textContent=S.streak; $("best").textContent=S.best;
 }
 
-function setLayer(sh){ S.shift=sh; $("l0").setAttribute("aria-pressed",!sh); $("l1").setAttribute("aria-pressed",sh); }
+function setLayer(l){ S.shift=l; LAYERS.forEach((x,i)=>$("l"+i).setAttribute("aria-pressed",x===l)); }
 function render(){ drawKeyboard(); drawDetail(); drawRef(); $("modline").textContent=`On ${sysObj().name} (${sysObj().wm}), Mod is ${sysObj().mod}.`; }
 
 function drawRef(){
@@ -262,23 +264,23 @@ $("modelist").innerHTML=DATA.modes.map(m=>`<div class="card"><h3>${esc(m.name)} 
 $("rules").innerHTML=DATA.rules.map(r=>`<li>${esc(r)}</li>`).join("");
 
 $("systems").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.sys=b.dataset.s;store.set("keymap-sys",S.sys);[...$("systems").children].forEach(x=>x.setAttribute("aria-pressed",x===b));nextQ();render();};
-$("l0").onclick=()=>{setLayer(false);render();};
-$("l1").onclick=()=>{setLayer(true);render();};
+LAYERS.forEach((x,i)=>{$("l"+i).onclick=()=>{setLayer(x);render();};});
 $("m-learn").onclick=()=>{S.mode="learn";$("m-learn").setAttribute("aria-pressed",true);$("m-edit").setAttribute("aria-pressed",false);render();};
 $("m-edit").onclick=()=>{S.mode="edit";$("m-edit").setAttribute("aria-pressed",true);$("m-learn").setAttribute("aria-pressed",false);render();};
 $("kb").onclick=e=>{const k=e.target.closest(".key");if(!k||!k.dataset.id)return;const id=k.dataset.id;
-  if(id==="lshift"||id==="rshift"){setLayer(!S.shift);render();return;}
+  if(id==="lshift"||id==="rshift"){setLayer(S.shift==="Shift"?"":"Shift");render();return;}
+  if(id==="lctrl"||id==="rctrl"){setLayer(S.shift==="Ctrl"?"":"Ctrl");render();return;}
   S.sel=id;render();};
 $("pgroups").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const g=b.dataset.g;S.groups=S.groups.includes(g)?S.groups.filter(x=>x!==g):[...S.groups,g];store.set("keymap-groups",S.groups);b.setAttribute("aria-pressed",S.groups.includes(g));nextQ();};
-$("skip").onclick=()=>{if(!S.q)return;const p=parse(S.q.keys);S.streak=0;$("st").textContent=0;setLayer(p.shift);S.sel=idOf(p.key);$("fb").className="feedback";$("fb").textContent=`${shown(S.q.keys)}: ${S.q.action}.`;render();nextQ();};
+$("skip").onclick=()=>{if(!S.q)return;const p=parse(S.q.keys);S.streak=0;$("st").textContent=0;setLayer(p.layer);S.sel=idOf(p.key);$("fb").className="feedback";$("fb").textContent=`${shown(S.q.keys)}: ${S.q.action}.`;render();nextQ();};
 document.addEventListener("keydown",e=>{
   if(e.target.closest&&e.target.closest("select,input,textarea"))return;
-  if(e.key==="Shift"){setLayer(true);render();return;}
+  if(e.key==="Shift"||e.key==="Control"){setLayer(e.key==="Shift"?"Shift":"Ctrl");render();return;}
   let id=CODE[e.code]; if(!id&&/^Key[A-Z]$/.test(e.code))id=e.code.slice(3).toLowerCase(); if(!id&&/^Digit\d$/.test(e.code))id=e.code.slice(5);
-  if(!id||e.ctrlKey||e.metaKey)return;
-  if(S.mode==="learn"){e.preventDefault();answer(id,e.shiftKey);}
+  if(!id||e.metaKey||e.altKey||(e.ctrlKey&&e.shiftKey))return;
+  if(S.mode==="learn"){e.preventDefault();answer(id,e.ctrlKey?"Ctrl":e.shiftKey?"Shift":"");}
 });
-document.addEventListener("keyup",e=>{if(e.key==="Shift"&&S.shift){setLayer(false);render();}});
+document.addEventListener("keyup",e=>{if((e.key==="Shift"||e.key==="Control")&&S.shift){setLayer("");render();}});
 const ro=new ResizeObserver(()=>drawKeyboard()); ro.observe(document.body);
 nextQ(); render();
 }

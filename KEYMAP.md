@@ -44,7 +44,7 @@ open `keymap/keymap.html` in a browser.
 | `Mod+x` | close the window |  |
 | `Mod+f` | fullscreen |  |
 | `Mod+Shift+Space` | floating / tiling |  |
-| `Mod+e` | flip the split (side by side / stacked) | macOS: clash: Opt+e types € on the Spanish Mac keyboard |
+| `Mod+e` | flip the split (side by side / stacked) | macOS: — |
 | `Mod+w` | tabs (tabbed layout) on / off | macOS: accordion layout |
 | `Mod+r` | resize mode | Fedora: GNOME has no modes: keyboard resize with the arrows, Enter ends |
 | `Mod+Shift+-` | scratchpad: show / hide | Fedora: —; macOS: — |
@@ -71,12 +71,17 @@ open `keymap/keymap.html` in a browser.
 | `Mod+Shift+0` | send the window to workspace 8 |  |
 | `Mod+Tab` | back to the last workspace |  |
 | `Mod+Shift+Tab` | send to the next monitor | macOS: moves the whole workspace |
+| `Mod+Ctrl+h` | previous workspace |  |
+| `Mod+Ctrl+l` | next workspace |  |
+| `Mod+,` | focus the previous monitor | macOS: — |
+| `Mod+.` | focus the next monitor | macOS: — |
 
 ## Apps
 
 | Keys | Action | Differences |
 |---|---|---|
 | `Mod+a` | terminal (Alacritty, attaches to tmux) |  |
+| `Mod+Enter` | terminal (same as Mod+a, the i3 key) |  |
 | `Mod+Shift+t` | plain terminal, no tmux |  |
 | `Mod+b` | Firefox |  |
 | `Mod+d` | Brave |  |
@@ -92,12 +97,15 @@ open `keymap/keymap.html` in a browser.
 | `Mod+s` | quick settings | Arch: swaync panel; NixOS: swaync panel; macOS: Control Center |
 | `Mod+Shift+s` | Settings app |  |
 | `Mod+v` | notification tray | macOS: Notification Center |
+| `Mod+Shift+v` | clipboard history | Fedora: Clipboard Indicator extension; Arch: cliphist; NixOS: cliphist; macOS: Raycast clipboard history |
 | `Mod+n` | act on the last notification (Delete dismisses, Enter opens) | Fedora: own extension notification-keys; macOS: — |
+| `Mod+Shift+n` | do not disturb on / off | macOS: Focus (Do Not Disturb) |
 | `Mod+c` | screenshot of a region to the clipboard |  |
 | `Mod+Shift+c` | screen recording / screenshot app |  |
 | `Mod+-` | hide / show the top bar |  |
 | `Mod+t` | next keyboard layout |  |
 | `Mod+Shift+d` | displays |  |
+| `Mod+Shift+'` | this keymap (cheat sheet, the ? key) |  |
 
 ## Session
 
@@ -106,6 +114,15 @@ open `keymap/keymap.html` in a browser.
 | `Mod+Shift+e` | session mode: shut down, restart, log out, lock | Fedora: GNOME has no modes: opens the power-off dialog |
 | `Mod+Shift+m` | service mode (AeroSpace) | Fedora: —; Arch: —; NixOS: — |
 | `Ctrl+Alt+Del` | log out | Arch: —; NixOS: —; macOS: — |
+
+## Hardware keys
+
+| Keys | Action | Differences |
+|---|---|---|
+| `Volume keys` | volume up / down / mute (Alt: no feedback sound on GNOME) |  |
+| `Brightness keys` | screen brightness |  |
+| `Media keys` | play / pause, next, previous |  |
+| `Print` | screenshot tool |  |
 
 ## Modes
 
@@ -128,6 +145,7 @@ Enter a mode, then use plain keys; `Esc` leaves it.
 | `w` | restart |
 | `e` | log out |
 | `l` | lock the screen |
+| `r` | reload the window manager config (not on GNOME) |
 | `Esc` | cancel |
 
 ### Service (macOS) (`Mod+Shift+m`)
@@ -141,4 +159,4 @@ Enter a mode, then use plain keys; `Esc` leaves it.
 
 ## Keys Mod cannot take
 
-- macOS (Spanish keyboard) types with them: `Opt+e` €, `Opt+1` |, `Opt+2` @, `Opt+3` #, `Opt+ñ` ~, `Opt+º` \, `Opt+´` {, `Opt+ç` }, `Opt+`` [, `Opt++` ].
+- macOS (Spanish keyboard) types with them: `Opt+e` €, `Opt+1` |, `Opt+2` @, `Opt+3` #, `Opt+ñ` ~, `Opt+º` \, `Opt+´` {, `Opt+ç` }, `Opt+`` [, `Opt++` ], `Opt+,` „, `Opt+.` ….

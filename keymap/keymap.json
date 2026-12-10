@@ -62,7 +62,9 @@
       "´": "{",
       "ç": "}",
       "`": "[",
-      "+": "]"
+      "+": "]",
+      ",": "„",
+      ".": "…"
     }
   },
   "groups": [
@@ -85,6 +87,10 @@
     {
       "id": "ses",
       "name": "Session"
+    },
+    {
+      "id": "hw",
+      "name": "Hardware keys"
     }
   ],
   "bindings": [
@@ -159,7 +165,7 @@
       "group": "win",
       "action": "flip the split (side by side / stacked)",
       "on": {
-        "aero": "clash: Opt+e types € on the Spanish Mac keyboard"
+        "aero": false
       },
       "short": "split"
     },
@@ -304,9 +310,45 @@
       "short": "monitor"
     },
     {
+      "keys": "Mod+Ctrl+h",
+      "group": "ws",
+      "action": "previous workspace",
+      "short": "‹ ws"
+    },
+    {
+      "keys": "Mod+Ctrl+l",
+      "group": "ws",
+      "action": "next workspace",
+      "short": "ws ›"
+    },
+    {
+      "keys": "Mod+,",
+      "group": "ws",
+      "action": "focus the previous monitor",
+      "short": "‹ mon",
+      "on": {
+        "aero": false
+      }
+    },
+    {
+      "keys": "Mod+.",
+      "group": "ws",
+      "action": "focus the next monitor",
+      "short": "mon ›",
+      "on": {
+        "aero": false
+      }
+    },
+    {
       "keys": "Mod+a",
       "group": "app",
       "action": "terminal (Alacritty, attaches to tmux)",
+      "short": "term"
+    },
+    {
+      "keys": "Mod+Enter",
+      "group": "app",
+      "action": "terminal (same as Mod+a, the i3 key)",
       "short": "term"
     },
     {
@@ -384,6 +426,18 @@
       "short": "notifs"
     },
     {
+      "keys": "Mod+Shift+v",
+      "group": "sys",
+      "action": "clipboard history",
+      "short": "clips",
+      "on": {
+        "gnome": "Clipboard Indicator extension",
+        "hypr": "cliphist",
+        "sway": "cliphist",
+        "aero": "Raycast clipboard history"
+      }
+    },
+    {
       "keys": "Mod+n",
       "group": "sys",
       "action": "act on the last notification (Delete dismisses, Enter opens)",
@@ -392,6 +446,15 @@
         "aero": false
       },
       "short": "notif"
+    },
+    {
+      "keys": "Mod+Shift+n",
+      "group": "sys",
+      "action": "do not disturb on / off",
+      "short": "DND",
+      "on": {
+        "aero": "Focus (Do Not Disturb)"
+      }
     },
     {
       "keys": "Mod+c",
@@ -422,6 +485,12 @@
       "group": "sys",
       "action": "displays",
       "short": "displays"
+    },
+    {
+      "keys": "Mod+Shift+'",
+      "group": "sys",
+      "action": "this keymap (cheat sheet, the ? key)",
+      "short": "help"
     },
     {
       "keys": "Mod+Shift+e",
@@ -455,6 +524,26 @@
         "aero": false
       },
       "short": "log out"
+    },
+    {
+      "keys": "Volume keys",
+      "group": "hw",
+      "action": "volume up / down / mute (Alt: no feedback sound on GNOME)"
+    },
+    {
+      "keys": "Brightness keys",
+      "group": "hw",
+      "action": "screen brightness"
+    },
+    {
+      "keys": "Media keys",
+      "group": "hw",
+      "action": "play / pause, next, previous"
+    },
+    {
+      "keys": "Print",
+      "group": "hw",
+      "action": "screenshot tool"
     }
   ],
   "modes": [
@@ -501,6 +590,10 @@
         {
           "key": "l",
           "action": "lock the screen"
+        },
+        {
+          "key": "r",
+          "action": "reload the window manager config (not on GNOME)"
         },
         {
           "key": "Esc",
