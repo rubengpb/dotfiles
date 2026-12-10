@@ -199,7 +199,8 @@
       "action": "scratchpad: show / hide",
       "on": {
         "gnome": false,
-        "aero": false
+        "aero": false,
+        "hypr": "show / hide only (special workspace)"
       },
       "short": "scratch"
     },
@@ -390,7 +391,10 @@
       "keys": "Mod+g",
       "group": "app",
       "action": "home folder (file manager)",
-      "short": "files"
+      "short": "files",
+      "on": {
+        "hypr": "yazi in the terminal"
+      }
     },
     {
       "keys": "Mod+Space",
@@ -398,8 +402,8 @@
       "action": "launcher: apps and open windows",
       "on": {
         "gnome": "Switcher (launcher)",
-        "hypr": "wofi",
-        "sway": "fuzzel",
+        "hypr": "rofi (apps)",
+        "sway": "rofi (apps)",
         "aero": "Raycast (also on Cmd+Space)"
       },
       "short": "launch"
@@ -411,8 +415,8 @@
       "short": "find",
       "on": {
         "gnome": "Switcher",
-        "hypr": "rofi (window mode)",
-        "sway": "rofi (window mode)",
+        "hypr": "rofi (windows)",
+        "sway": "rofi (windows)",
         "aero": "Raycast (Switch Windows)"
       }
     },
@@ -420,15 +424,18 @@
       "keys": "Ctrl+Shift+Esc",
       "group": "app",
       "action": "system monitor",
-      "short": "monitor"
+      "short": "monitor",
+      "on": {
+        "hypr": "btop"
+      }
     },
     {
       "keys": "Mod+s",
       "group": "sys",
       "action": "quick settings",
       "on": {
-        "hypr": "swaync panel",
-        "sway": "swaync panel",
+        "hypr": "swaync panel: Wi-Fi / Bluetooth toggles, volume and brightness sliders",
+        "sway": "rofi menu: Wi-Fi, Bluetooth, sound, displays…",
         "aero": "Control Center"
       },
       "short": "quick"
@@ -437,14 +444,18 @@
       "keys": "Mod+Shift+s",
       "group": "sys",
       "action": "Settings app",
-      "short": "settings"
+      "short": "settings",
+      "on": {
+        "hypr": "rofi menu: Wi-Fi, Bluetooth, sound, displays, appearance…"
+      }
     },
     {
       "keys": "Mod+v",
       "group": "sys",
       "action": "notification tray",
       "on": {
-        "aero": "Notification Center"
+        "aero": "Notification Center",
+        "hypr": "swaync panel"
       },
       "short": "notifs"
     },
@@ -466,7 +477,8 @@
       "action": "act on the last notification (Delete dismisses, Enter opens)",
       "on": {
         "gnome": "own extension notification-keys",
-        "aero": false
+        "aero": false,
+        "hypr": "swaync: opens the last one"
       },
       "short": "notif"
     },
@@ -489,7 +501,10 @@
       "keys": "Mod+Shift+c",
       "group": "sys",
       "action": "screen recording / screenshot app",
-      "short": "record"
+      "short": "record",
+      "on": {
+        "hypr": "grim + satty (annotate)"
+      }
     },
     {
       "keys": "Mod+-",
@@ -507,7 +522,10 @@
       "keys": "Mod+Shift+d",
       "group": "sys",
       "action": "displays",
-      "short": "displays"
+      "short": "displays",
+      "on": {
+        "hypr": "nwg-displays"
+      }
     },
     {
       "keys": "Mod+Shift+'",

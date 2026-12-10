@@ -47,7 +47,7 @@ open `keymap/keymap.html` in a browser.
 | `Mod+e` | flip the split (side by side / stacked) | Fedora: Forge; macOS: — |
 | `Mod+w` | tabs (tabbed layout) on / off | Fedora: Forge; macOS: accordion layout |
 | `Mod+r` | resize mode | Fedora: GNOME has no modes: keyboard resize with the arrows, Enter ends |
-| `Mod+Shift+-` | scratchpad: show / hide | Fedora: —; macOS: — |
+| `Mod+Shift+-` | scratchpad: show / hide | Fedora: —; Arch: show / hide only (special workspace); macOS: — |
 
 ## Workspaces
 
@@ -86,26 +86,26 @@ open `keymap/keymap.html` in a browser.
 | `Mod+b` | Firefox |  |
 | `Mod+d` | Brave |  |
 | `Mod+z` | Zen |  |
-| `Mod+g` | home folder (file manager) |  |
-| `Mod+Space` | launcher: apps and open windows | Fedora: Switcher (launcher); Arch: wofi; NixOS: fuzzel; macOS: Raycast (also on Cmd+Space) |
-| `Mod+y` | find an open window by name | Fedora: Switcher; Arch: rofi (window mode); NixOS: rofi (window mode); macOS: Raycast (Switch Windows) |
-| `Ctrl+Shift+Esc` | system monitor |  |
+| `Mod+g` | home folder (file manager) | Arch: yazi in the terminal |
+| `Mod+Space` | launcher: apps and open windows | Fedora: Switcher (launcher); Arch: rofi (apps); NixOS: rofi (apps); macOS: Raycast (also on Cmd+Space) |
+| `Mod+y` | find an open window by name | Fedora: Switcher; Arch: rofi (windows); NixOS: rofi (windows); macOS: Raycast (Switch Windows) |
+| `Ctrl+Shift+Esc` | system monitor | Arch: btop |
 
 ## System
 
 | Keys | Action | Differences |
 |---|---|---|
-| `Mod+s` | quick settings | Arch: swaync panel; NixOS: swaync panel; macOS: Control Center |
-| `Mod+Shift+s` | Settings app |  |
-| `Mod+v` | notification tray | macOS: Notification Center |
+| `Mod+s` | quick settings | Arch: swaync panel: Wi-Fi / Bluetooth toggles, volume and brightness sliders; NixOS: rofi menu: Wi-Fi, Bluetooth, sound, displays…; macOS: Control Center |
+| `Mod+Shift+s` | Settings app | Arch: rofi menu: Wi-Fi, Bluetooth, sound, displays, appearance… |
+| `Mod+v` | notification tray | Arch: swaync panel; macOS: Notification Center |
 | `Mod+Shift+v` | clipboard history | Fedora: Clipboard Indicator extension; Arch: cliphist; NixOS: cliphist; macOS: Raycast clipboard history |
-| `Mod+n` | act on the last notification (Delete dismisses, Enter opens) | Fedora: own extension notification-keys; macOS: — |
+| `Mod+n` | act on the last notification (Delete dismisses, Enter opens) | Fedora: own extension notification-keys; Arch: swaync: opens the last one; macOS: — |
 | `Mod+Shift+n` | do not disturb on / off | macOS: Focus (Do Not Disturb) |
 | `Mod+c` | screenshot of a region to the clipboard |  |
-| `Mod+Shift+c` | screen recording / screenshot app |  |
+| `Mod+Shift+c` | screen recording / screenshot app | Arch: grim + satty (annotate) |
 | `Mod+-` | hide / show the top bar |  |
 | `Mod+t` | next keyboard layout |  |
-| `Mod+Shift+d` | displays |  |
+| `Mod+Shift+d` | displays | Arch: nwg-displays |
 | `Mod+Shift+'` | this keymap (cheat sheet, the ? key) |  |
 
 ## Session

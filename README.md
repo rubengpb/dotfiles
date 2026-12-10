@@ -18,6 +18,8 @@ dotfiles/
 │   ├── home/             nvim, tmux (+ TPM), alacritty, zsh, git, Claude Code,
 │   │                     tridactyl, zathura, ruff, herdr, tmux-sessionizer
 │   ├── scripts/          claude-tui.sh, zen-link.sh, nvim-check
+│   ├── setup/            the setup runner and the steps every Linux shares
+│   │                     (link dotfiles, terminal, per-user tools, home folders)
 │   └── zen/              Zen Browser profile (linked by zen-link.sh, see zen/README.md)
 │
 ├── fedora/               Fedora + GNOME (see fedora/README.md)
@@ -27,8 +29,9 @@ dotfiles/
 │   ├── home/             AeroSpace, Karabiner, SketchyBar, borders, zsh os.zsh
 │   ├── setup/            bootstrap.sh, Brewfile, macOS defaults, wallpaper
 │   └── KEYMAP.md
-├── arch/                 Arch + Hyprland (in progress)
-│   └── home/             hypr, waybar, wofi, waypaper, i3
+├── arch/                 Arch + Hyprland (see arch/README.md)
+│   ├── home/             hyprland.lua, waybar, rofi, swaync, hyprlock, zsh os.zsh
+│   └── setup/            archinstall answers, bootstrap.sh and its steps, package lists
 ├── server/               minimal, for remote machines: no plugins, nothing downloaded
 │   └── home/             .bashrc, .zshrc, .vimrc, .tmux.conf (prefix C-b)
 │
@@ -71,11 +74,12 @@ NixOS does not use it: home-manager links `common/home` (coming in `nixos/`).
 | System | Run |
 |---|---|
 | Fedora | `git clone https://github.com/rubengpb/dotfiles.git ~/dotfiles && ~/dotfiles/fedora/setup/bootstrap.sh` (details: `fedora/README.md`) |
+| Arch | archinstall with `arch/setup/archinstall/config.json`, then `git clone https://github.com/rubengpb/dotfiles.git ~/dotfiles && ~/dotfiles/arch/setup/bootstrap.sh` (details: `arch/README.md`) |
 | macOS | install Homebrew, then `git clone https://github.com/rubengpb/dotfiles.git ~/dotfiles && ~/dotfiles/mac/setup/bootstrap.sh` |
 | server | `git clone --depth 1 https://github.com/rubengpb/dotfiles.git ~/dotfiles && ~/dotfiles/install server` |
 
-The repo must live in `~/dotfiles`: the GNOME wallpaper and the
-`tmux-sessionizer` point there.
+The repo must live in `~/dotfiles`: the wallpapers, the keymap cheat sheet
+and `tmux-sessionizer` point there.
 
 # References
 
