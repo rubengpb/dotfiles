@@ -1,17 +1,17 @@
--- Lean 4: language server (`lake serve` from elan), infoview with the goals and
--- unicode abbreviations (\a → α). Open files from inside the Lake project so the
--- project's toolchain (lean-toolchain) and dependencies are used.
--- Maps live under <localleader> (\): \i toggles the infoview (`:h lean.nvim`).
+-- Lean 4: lean.nvim starts the server itself (`lake serve`, through elan), shows
+-- the goals in the infoview and expands unicode abbreviations (\a → α).
+-- Open files from inside the Lake project so its toolchain and dependencies are
+-- used. Maps under \ (\i toggles the infoview); `:h lean.nvim`.
 return {
-  "Julian/lean.nvim",
-  event = { "BufReadPre *.lean", "BufNewFile *.lean" },
-  dependencies = {
-    "nvim-telescope/telescope.nvim", -- Lean-specific pickers
+  plugins = {
+    {
+      "Julian/lean.nvim",
+      event = { "BufReadPre *.lean", "BufNewFile *.lean" },
+      dependencies = { "nvim-telescope/telescope.nvim" }, -- Lean-specific pickers
+      init = function()
+        ---@type lean.Config
+        vim.g.lean_config = { mappings = true }
+      end,
+    },
   },
-  init = function()
-    ---@type lean.Config
-    vim.g.lean_config = {
-      mappings = true,
-    }
-  end,
 }
